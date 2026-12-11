@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-lang="zh">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -141,8 +141,15 @@
       font-weight: 600;
     }
 
-    /* Segmented theme switch (non-button selection control) */
-    .theme-switch {
+    .header-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Segmented switches (non-button selection controls) */
+    .segmented-switch {
       display: inline-flex;
       align-items: center;
       padding: 2px;
@@ -154,7 +161,7 @@
       flex-shrink: 0;
     }
 
-    .theme-switch input {
+    .segmented-switch input {
       position: absolute;
       opacity: 0;
       width: 1px;
@@ -162,25 +169,50 @@
       pointer-events: none;
     }
 
-    .theme-switch label {
+    .segmented-switch label {
       cursor: pointer;
       padding: 3px 10px;
       border-radius: 4px;
       color: var(--text-muted);
       line-height: 1.4;
       user-select: none;
+      white-space: nowrap;
       transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
     }
 
-    .theme-switch input:checked + label {
+    .segmented-switch input:checked + label {
       background-color: var(--bg);
       color: var(--text);
       font-weight: 500;
     }
 
-    .theme-switch input:focus-visible + label {
+    .segmented-switch input:focus-visible + label {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
+    }
+
+    /* Language visibility */
+    html[data-lang="zh"] .lang-en {
+      display: none !important;
+    }
+
+    html[data-lang="en"] .lang-zh {
+      display: none !important;
+    }
+
+    html[data-lang="en"] {
+      --font-serif: Georgia, "Noto Serif SC", "Times New Roman", serif;
+    }
+
+    html[data-lang="en"] .essay-section p {
+      line-height: 1.8;
+      text-align: left;
+      text-justify: auto;
+    }
+
+    html[data-lang="en"] .article-title {
+      line-height: 1.16;
+      letter-spacing: -0.025em;
     }
 
     .progress-track {
@@ -340,7 +372,9 @@
       color: var(--text);
     }
 
-    .essay-section > p {
+    .essay-section > p,
+    .lang-zh > p,
+    .lang-en > p {
       text-indent: 2em;
     }
 
@@ -616,6 +650,15 @@
 
       .header-inner {
         padding: 0 18px;
+        gap: 12px;
+      }
+
+      .header-controls {
+        gap: 6px;
+      }
+
+      .segmented-switch label {
+        padding: 3px 8px;
       }
 
       .page-shell {
@@ -677,20 +720,62 @@
 <body id="top">
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
-      <a class="wordmark" href="#top">真正的智能</a>
+      <a class="wordmark" href="#top">
+        <span class="lang-zh">真正的智能</span>
+        <span class="lang-en">True Intelligence</span>
+      </a>
       <nav class="header-nav" aria-label="文章导航">
         <ul class="header-links">
-          <li><a href="#sec-bitter-lesson" data-nav="sec-bitter-lesson">放手与设计</a></li>
-          <li><a href="#sec-time-blind" data-nav="sec-time-blind">时间盲区</a></li>
-          <li><a href="#sec-reproduction" data-nav="sec-reproduction">生命的铺张</a></li>
-          <li><a href="#sec-climbing" data-nav="sec-climbing">空间爬坡</a></li>
-          <li><a href="#sec-feedback" data-nav="sec-feedback">逆熵与循环</a></li>
+          <li>
+            <a href="#sec-bitter-lesson" data-nav="sec-bitter-lesson">
+              <span class="lang-zh">放手与设计</span>
+              <span class="lang-en">Letting Go</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-time-blind" data-nav="sec-time-blind">
+              <span class="lang-zh">时间盲区</span>
+              <span class="lang-en">Time Blindness</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-reproduction" data-nav="sec-reproduction">
+              <span class="lang-zh">生命的铺张</span>
+              <span class="lang-en">Extravagant Renewal</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-climbing" data-nav="sec-climbing">
+              <span class="lang-zh">空间爬坡</span>
+              <span class="lang-en">Climbing the Space</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sec-feedback" data-nav="sec-feedback">
+              <span class="lang-zh">逆熵与循环</span>
+              <span class="lang-en">Feedback Loops</span>
+            </a>
+          </li>
         </ul>
-        <div class="theme-switch" role="radiogroup" aria-label="阅读主题">
-          <input type="radio" name="theme" id="theme-light" value="light" checked>
-          <label for="theme-light">纸白</label>
-          <input type="radio" name="theme" id="theme-dark" value="dark">
-          <label for="theme-dark">墨夜</label>
+        <div class="header-controls">
+          <div class="segmented-switch" role="radiogroup" aria-label="语言切换">
+            <input type="radio" name="lang" id="lang-zh" value="zh" checked>
+            <label for="lang-zh">中</label>
+            <input type="radio" name="lang" id="lang-en" value="en">
+            <label for="lang-en">EN</label>
+          </div>
+          <div class="segmented-switch" role="radiogroup" aria-label="阅读主题">
+            <input type="radio" name="theme" id="theme-light" value="light" checked>
+            <label for="theme-light">
+              <span class="lang-zh">纸白</span>
+              <span class="lang-en">Paper</span>
+            </label>
+            <input type="radio" name="theme" id="theme-dark" value="dark">
+            <label for="theme-dark">
+              <span class="lang-zh">墨夜</span>
+              <span class="lang-en">Ink</span>
+            </label>
+          </div>
         </div>
       </nav>
     </div>
@@ -702,28 +787,61 @@
   <div class="page-shell">
     <aside class="chapter-rail" aria-label="章节目录">
       <ul class="rail-list">
-        <li><a href="#sec-bitter-lesson" data-rail="sec-bitter-lesson">当“放手”比“设计”走得更远</a></li>
-        <li><a href="#sec-time-blind" data-rail="sec-time-blind">会证明黎曼猜想的“时间盲”</a></li>
-        <li><a href="#sec-reproduction" data-rail="sec-reproduction">生命为何如此“铺张”地重来</a></li>
-        <li><a href="#sec-climbing" data-rail="sec-climbing">在宇宙容不下的空间里爬坡</a></li>
-        <li><a href="#sec-feedback" data-rail="sec-feedback">逆熵而上：从反馈闭环到循环本身的演化</a></li>
+        <li>
+          <a href="#sec-bitter-lesson" data-rail="sec-bitter-lesson">
+            <span class="lang-zh">当“放手”比“设计”走得更远</span>
+            <span class="lang-en">When Letting Go Outperforms Design</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-time-blind" data-rail="sec-time-blind">
+            <span class="lang-zh">会证明黎曼猜想的“时间盲”</span>
+            <span class="lang-en">Proving the Riemann Hypothesis While Blind to Time</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-reproduction" data-rail="sec-reproduction">
+            <span class="lang-zh">生命为何如此“铺张”地重来</span>
+            <span class="lang-en">Why Life Rebuilds So Extravagantly</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-climbing" data-rail="sec-climbing">
+            <span class="lang-zh">在宇宙容不下的空间里爬坡</span>
+            <span class="lang-en">Climbing Through Spaces Larger Than the Universe</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-feedback" data-rail="sec-feedback">
+            <span class="lang-zh">逆熵而上：从反馈闭环到循环本身的演化</span>
+            <span class="lang-en">Against Entropy: From Feedback Loops to Loops That Evolve</span>
+          </a>
+        </li>
       </ul>
       <div class="rail-meta">
-        <div>全文约 6,500 字</div>
-        <div>阅读进度 <span id="progressPercent">0%</span></div>
+        <div>
+          <span class="lang-zh">全文约 6,500 字</span>
+          <span class="lang-en">~5,700 words</span>
+        </div>
+        <div>
+          <span class="lang-zh">阅读进度</span>
+          <span class="lang-en">Progress</span>
+          <span id="progressPercent">0%</span>
+        </div>
       </div>
     </aside>
 
     <main class="article-column">
       <header class="article-header">
-        <h1 class="article-title">真正的智能——反馈循环下自发形成的有序结构</h1>
-        <div class="article-byline">
-          
-        </div>
+        <h1 class="article-title">
+          <span class="lang-zh">真正的智能——反馈循环下自发形成的有序结构</span>
+          <span class="lang-en">True Intelligence: Spontaneous Order Emerging from Feedback Loops</span>
+        </h1>
       </header>
 
       <article>
         <section class="essay-section" id="sec-bitter-lesson">
+          <div class="lang-zh">
           <h2>当“放手”比“设计”走得更远</h2>
 
           <p>2019 年，强化学习先驱 Richard Sutton 写过一篇极具穿透力的短文《苦涩的教训》（<em>The Bitter Lesson</em>）。他在文章里留下了一个冷酷却简洁的判断：</p>
@@ -770,11 +888,61 @@
           <p>当然，反思位置编码并不能滑向另一个极端。在信息论的底线上，去掉显式位置编码绝不等于系统可以彻底抛弃顺序信息。假如把一段文本 <span class="inline-token">A B C D</span> 打乱成 <span class="inline-token">C A D B</span>，而网络架构本身对排列顺序完全盲目，再庞大的参数量也无法凭空猜出原本的因果先后。顺序必须经由某种物理或数学机制流进系统——它可以是因果掩码确立的前后方向，可以是循环网络或状态空间模型（如 Mamba、RetNet）随序列演化的内部隐状态，也可以是系统在动态交互中自发长出的潜拓扑结构。</p>
 
           <p>顺着这条思路再往前迈一步，一个比“继续堆叠 Transformer 层数”更激进的方向就清晰起来：或许我们真正该交还给学习过程的，不只是权重里的知识，而是信息组织结构本身。生物神经系统从来不是先领到一张画好的全局布线图再开始思考；神经元之间的连接强弱、局部拓扑乃至响应尺度，本身就是在运行、适应与反馈之中边走边塑形的。</p>
+          </div>
+          <div class="lang-en" lang="en">
+          <h2>When Letting Go Outperforms Design</h2>
+
+          <p>In 2019, reinforcement learning pioneer Richard Sutton published a short, piercing essay titled <em>The Bitter Lesson</em>. Its central verdict was as stark as it was concise:</p>
+
+          <blockquote class="thesis-quote">
+            <p>Over the long run, general methods that can continue to leverage computation through learning and search consistently outperform clever approaches built on human domain knowledge and hand-crafted rules.</p>
+          </blockquote>
+
+          <p>Looking back across seventy years of artificial intelligence, that verdict reads almost like an inexorable progression. Early researchers in chess, speech recognition, and computer vision poured decades into encoding human positional intuition, acoustic grammar, and local visual descriptors such as SIFT and HOG directly into software. Those distilled insights delivered quick early gains, yet once compute and data scaled up, hand-written rules hardened into ceilings and were quietly overtaken by Deep Blue's massive search and end-to-end deep neural networks. When attention turned to Go, long regarded as the final sanctuary of human intuition, AlphaGo bypassed centuries of codified joseki and life-and-death maxims altogether. Armed only with deep learning, Monte Carlo tree search, and self-play, it grew moves out of raw computation that human masters had never imagined.</p>
+
+          <p>In the era of large language models, this trajectory of letting go has stretched even further. Scaling up parameters, data, and compute during training corresponds to Sutton's notion of learning, while allocating more reasoning steps, code execution, and iterative verification at inference time corresponds to search. Recently, OpenAI pushed this handover into a surprising new arena with <em>GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models</em>. Until now, AI-driven protein design relied on a finely engineered pipeline of specialist models: RFdiffusion to generate structural backbones, ProteinMPNN to fit amino acid sequences, and AlphaFold to predict and validate three-dimensional folding, with hard-coded structural biology priors baked into every stage. The study asked a counterintuitive question: without training a dedicated protein model or invoking specialized pipelines, can a general frontier model develop "intrinsic protein capabilities" purely through its biological knowledge, mathematical reasoning, code execution, and iterative checking? The experimental results were striking. Given larger reasoning budgets, GPT-6 models matched or surpassed several specialist tools on local docking and variant-effect prediction, and out of 322 small protein binders designed against disease-relevant targets such as VEGF-A, PD-L1, and IL-17A, 35 demonstrated verified binding in the wet lab (a hit rate of about 10.9%). On global full-chain structure prediction, these general models still trail dedicated predictors like AlphaFold. General paradigms have not rendered specialist models obsolete overnight, yet the lesson rings louder than ever: never assume too quickly that hand-coded domain knowledge is the only road to high capability.</p>
+
+          <p>Follow this question one layer deeper, and an ironic tension comes into focus. If hand-crafted priors repeatedly turn into ceilings, does the Transformer architecture that powers the entire modern AI era still carry human crutches tucked inside its own foundation?</p>
+
+          <p>The answer is almost self-evident. Two of the most visible crutches sit right where the model first ingests the world: the tokenizer and positional encoding.</p>
+
+          <p>Before a model ever begins learning, the tokenizer has already decided how reality should be sliced, fixing which characters merge into a token and which stems or affixes share representations via an upfront statistical split. Yet semantic granularity in the real world is never static. For spelling correction, individual characters are the natural unit; for syntactic parsing, whole words matter; for logical deduction, phrases or complete propositions carry meaning. Turn to DNA sequences and the scale jumps by orders of magnitude, from single-base mutations and transcription-factor binding motifs to exons and distal regulatory elements. Splitting "biological" into <span class="inline-token">bio</span> and <span class="inline-token">logical</span> is ultimately an engineering compromise meant to shorten sequences and contain quadratic attention costs. If intelligence is ever to shed this pre-drawn grid, a model should be able to form information units adaptively, carving boundaries dynamically inside continuous latent space according to context and task.</p>
+
+          <p>Even more revealing than the tokenizer is positional encoding. Standard self-attention has a remarkably clean mathematical form:</p>
+
+          <div class="math-display" role="math" aria-label="Attention(Q, K, V) = softmax(Q K transpose divided by square root of d_k) V">
+            <span class="math-eq">
+              <span class="m-eq-group"><span class="m-op">Attention</span>(<span class="m-var">Q</span>, <span class="m-var">K</span>, <span class="m-var">V</span>)</span>
+              <span>=</span>
+              <span class="m-eq-group">
+                <span class="m-op">softmax</span>
+                <span class="m-paren-tall">(</span>
+                <span class="m-frac">
+                  <span class="m-frac-num"><span class="m-var">QK</span><sup class="m-sup"><span class="m-var">T</span></sup></span>
+                  <span class="m-frac-den">
+                    <span class="m-sqrt"><span>√</span><span class="m-sqrt-bar"><span class="m-var">d</span><sub class="m-sub"><span class="m-var">k</span></sub></span></span>
+                  </span>
+                </span>
+                <span class="m-paren-tall">)</span>
+                <span class="m-var">V</span>
+              </span>
+            </span>
+          </div>
+
+          <p>Precisely because of that cleanliness, without extra constraints the operation is completely indifferent to sequence order; it is strictly permutation-equivariant. Researchers therefore had to bolt positional signals onto it explicitly, evolving from absolute position embeddings and relative biases to rotary position embeddings (RoPE) and ALiBi. Yet even a mechanism as elegant as RoPE still encodes an upfront axiom: that the relative distance between two tokens should follow a predetermined trigonometric rotation.</p>
+
+          <p>Drop that assumption into a living cell nucleus and its cracks appear immediately. Imagine two regulatory motifs, Motif A and Motif B, sitting on a single strand of DNA. In one case they lie just 100 base pairs apart along the linear chain; in another they are separated by 100,000 base pairs. To a linear positional encoding, those two separations belong to different worlds. Inside the nucleus, however, three-dimensional chromatin folding can bring two elements separated by a hundred thousand bases into direct physical contact, producing nearly identical regulatory coupling. Linear distance is often merely a proxy variable for relationship, not the relationship itself. An even sharper failure emerges right at the seam between tokenization and positional encoding: if two DNA motifs of vastly different lengths are each compressed into a single token, token-level spacing completely distorts true physical base-pair distance. In DNA biology, exact base-pair spacing carries direct mechanistic meaning, governing cooperative transcription-factor binding, steric hindrance, and the roughly ten-base-pair helical periodicity of the double strand. Worse still, packing multiple bases into a single motif token flattens away the fine-grained nucleotide information hidden inside the motif itself.</p>
+
+          <p>Questioning positional encoding must not swing to the opposite extreme. At the bedrock of information theory, removing explicit positional embeddings does not mean a system can do without order information altogether. Scramble a sequence <span class="inline-token">A B C D</span> into <span class="inline-token">C A D B</span>, and no architecture that is strictly blind to permutation can recover the original causal order, no matter how many parameters you add. Order must enter through some mathematical or physical channel: causal attention masks that enforce directionality, recurrent hidden states or state space models (such as Mamba and RetNet) that evolve step by step, or latent topological structures forged through interaction.</p>
+
+          <p>Take one more step along this line of thought, and a far bolder horizon appears than simply stacking more Transformer layers. Perhaps what truly belongs to the learning process is not only the knowledge stored in weights, but the organization of information itself. Biological nervous systems never receive a finished global wiring diagram before they begin to think; synaptic strengths, local topology, and response scales are sculpted continuously while the network operates, adapts, and receives feedback.</p>
+          </div>
         </section>
 
         <hr class="section-divider">
 
         <section class="essay-section" id="sec-time-blind">
+          <div class="lang-zh">
           <h2>会证明黎曼猜想的“时间盲”</h2>
 
           <p>既然人类手工设定的边界总显得笨拙，那智能是不是压根无法被设计，只能靠海量算力等它盲目涌现？</p>
@@ -804,11 +972,44 @@
           <p>这与生物学中的定向进化（Directed Evolution）有着惊人的神似。理性蛋白质设计试图先彻底解出蛋白质折叠的能量与结构方程，再像画工程图纸一样正向设计出目标分子；而定向进化则是另一套哲学——制造变异、施加选择压力、筛选优胜者、反复迭代，即便科学家并不完全明白某几个氨基酸突变为何奏效，依然能筛选出催化效率惊人的酶。两者本质上都在做同一件事：当正向设计的复杂性远远超出当前理论的射程时，把它转化为一个可以不断搜索与优化的迭代问题。</p>
 
           <p>代价也随之而来。计算机科学内部正在悄悄裂变成两种截然不同的研究文化：一种延续着数学与工程的传统，专注如何精密地构造计算系统；另一种则越来越像实验生物学，不得不面对人类亲手造出来的黑箱复杂系统，像观察自然界一样去研究它为何会涌现出某种行为。今天大模型实验室里的日常焦灼——高昂的 GPU 与数据成本对应着生物实验室的试剂与动物开销，随机种子与训练配置的复现难题对应着细胞状态与批次效应，小模型上成立的规律在大模型上突然失效对应着体外实验难以照搬进活体，无数论文追逐着局部模块微调与跑分上升却说不清背后的因果通路——几乎与分子细胞生物学一一映照。甚至连自动生成假说、控制变量、执行实验并记录反馈的自动化科研（AutoResearch），之所以率先在 AI 领域跑通雏形，也正是因为计算实验比湿实验更容易彻底数字化。我们正身处一个前所未有的理论倒挂时代：人类已经能够训练出在许多数学难题上超过自己的系统，却依然拿不出一套完整的数学理论，去彻底解释过参数化为何能泛化、上下文学习为何无需改写权重、多吐出一些推理token为何就能点亮解题能力。复杂系统的理论难度早已甩开了工程构造的难度，而在底层数学、物理与生物理论补齐之前，我们亲手造出的智能，注定还会带着类似“时间盲”这样的深层残缺。</p>
+          </div>
+          <div class="lang-en" lang="en">
+          <h2>Proving the Riemann Hypothesis While Blind to Time</h2>
+
+          <p>If hand-crafted boundaries keep proving clumsy, does that mean intelligence cannot be designed at all, leaving us only to throw compute at it and hope something emerges by accident?</p>
+
+          <p>Not at all. Intelligence is not inherently impossible to design. What constrains us is the incompleteness of humanity's current mathematical, physical, and biological theories, which only equip us to build defective intelligence.</p>
+
+          <p>Nothing illustrates this fracture more vividly than the scientific headlines of autumn 2026. Within two or three months, artificial intelligence shook two of mathematics' century-old Millennium Prize Problems. In September, OpenAI deployed roughly ten thousand concurrent AI agents over about 88 hours alongside the formal proof assistant Lean, producing a formally verified proof that the three-dimensional Navier-Stokes equations can develop a finite-time singularity (a "blow-up" solution) under smooth external forcing. Barely two months later, in November, mathematician Levent Alpöge and an internal specialized version of Anthropic's Claude released roughly 17 million lines of Lean code claiming a formal proof of both the classical Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions, with the code passing formal verification by the Lean FRO and Mathlib teams the very next day.</p>
+
+          <p>Yet an extraordinary irony sits right beside these triumphs: even as frontier models help crack the Navier-Stokes equations and the Riemann hypothesis, their perception of time remains a complete wreck.</p>
+
+          <p>Unless you wire an external system clock into an LLM and continually translate "21:43:05" into readable text tokens inside its context window, the model cannot tell whether one second or three full days elapsed since its last word. How can a system simultaneously outpace human mathematicians in abstract symbolic deduction while remaining utterly oblivious to the simplest physical dimension of the universe?</p>
+
+          <p>The root cause lies in the medium itself. Whatever "time" appears inside a token is merely second-hand human experience distilled into symbols, never the physical duration consumed while that token was being computed. When a model reads "a long five minutes" or "in the blink of an eye," it manipulates statistical co-occurrences inherited from human text. Whether a GPU cluster spent ten milliseconds or ten seconds generating the next token, or whether the data center lost power and sat silent for an entire year between two characters, elapsed physical time leaves not a single trace inside the matrix multiplications. An LLM's grasp of time is therefore no different from a congenitally blind person's understanding of color. A blind scholar can master electromagnetic wavelengths, optical refraction, and color psychology better than most sighted people, yet the raw perceptual experience of red never flows through their visual substrate. Large language models stand in the exact same relationship to time: encyclopedic in concept, completely blind in perception.</p>
+
+          <p>Turn to a biological nervous system, and the meaning of native, hardware-level spacetime becomes unmistakable.</p>
+
+          <p>From the first division of a fertilized egg, carbon-based life is immersed in continuous physical time and three-dimensional space. Its computational substrate never needs a bolted-on positional encoding patch, because physical delay and spatial diffusion are woven directly into its physics. Nerve impulses do not teleport at the speed of light: thin unmyelinated fibers conduct signals at roughly 0.5 to 2 meters per second, whereas thick myelinated fibers exceed 100 meters per second. Almost everyone knows the classic consequence firsthand. Touch a scalding cup by mistake, and you pull your hand back before you consciously feel the pain. Nociceptive signals complete a short flexor reflex arc inside the spinal cord in tens of milliseconds to yank your hand away, while the ascending pain signals require noticeably longer to climb to the somatosensory cortex. Anatomical path length translates directly into physical delay; spatial geometry and temporal order are welded together in the hardware.</p>
+
+          <p>An equally intricate choreography of space and time unfolds across the brain's chemical messengers. Rather than running on a single uniform clock of matrix multiplications, neural tissue layers fast and slow signaling networks directly on top of one another. Classical neurotransmitters such as glutamate and GABA operate over "wired" point-to-point links: released across a synaptic cleft barely 20 nanometers wide, they open ionotropic channels on a razor-sharp 1 to 2 millisecond timescale. That millisecond precision anchors temporal coding and spike-timing-dependent plasticity (STDP), where whether one neuron fires a few milliseconds before or after its neighbor decides whether the connection strengthens or weakens. Meanwhile, neuromodulators such as dopamine, serotonin, norepinephrine, and neuropeptides broadcast "wirelessly" via volume transmission. Diffusing from axonal varicosities across micrometers to millimeters of extracellular fluid, they bind G-protein-coupled receptors and trigger intracellular second-messenger cascades lasting hundreds of milliseconds, minutes, or even hours, quietly tuning the excitability, attention, and learning gates of entire local circuits. Overlapping release kinetics, diffusion radii, and decay windows imbue the very floor of biological computation with native temporal and spatial texture.</p>
+
+          <p>Once this gap comes into view, it becomes much easier to see why modern deep learning feels increasingly like a counterintuitive empirical science.</p>
+
+          <p>Early machine learning revolved around designing mathematically elegant models that could describe reality cleanly. Researchers prized a mathematician's aesthetic: crafting informative input features, building well-behaved convex objectives, tightly bounding model capacity to prevent overfitting, and proving convergence and generalization guarantees on paper. Support vector machines, kernel methods, and probabilistic graphical models were masterpieces of that tradition, yet they struggled against the sprawling messiness of the open world. Deep learning reframed the enterprise: rather than asking humans to hunt for features by hand, feed raw data into multilayer networks and let gradient descent grow representations inside vast non-convex landscapes, overturning old intuition by showing that heavy overparameterization can actually improve generalization. Large language models pushed the same trajectory one step further. Researchers stopped building bespoke modules, objectives, and explicit reasoning routines for every task; instead, they relied on an almost brutally simple universal objective, predicting the next token, allowing translation, programming, mathematical proof, and tool use to emerge inside one shared sea of parallel matrix multiplications.</p>
+
+          <p>Viewed in this light, the history of machine learning is the story of humans gradually handing over authority over representation, task boundaries, and problem-solving strategy to computational systems. What makes the Transformer remarkable is not that its equations directly "designed" intelligence. Its core idea is almost disarmingly blunt: since we do not know which tokens belong together, compute pairwise correlations across every position, stack residual connections, normalization, and feed-forward blocks on top, and let massive data and compute sculpt the rest.</p>
+
+          <p>This mirrors directed evolution in biology with uncanny precision. Rational protein design attempts to solve the full physics of folding and energy landscapes first, drawing a target molecule from first principles like a blueprint. Directed evolution takes the opposite path: generate variation, apply selection pressure, screen winners, and iterate. Even without fully understanding why a particular amino acid substitution works, biologists evolve enzymes of extraordinary activity. Both disciplines respond to the same predicament: when forward design outstrips existing theory, convert the design problem into an iterative search and optimization problem.</p>
+
+          <p>That choice comes with a profound cultural shift. Computer science is quietly splitting into two distinct traditions: one aligned with mathematics and engineering, focused on constructing computational systems, and another resembling experimental biology, forced to study human-built complex systems as if they were natural organisms. Daily life inside a frontier AI lab now mirrors molecular and cellular biology down to its frustrations: steep GPU and data bills echo reagents and animal models; sensitivity to random seeds and training recipes echoes batch effects and cell states; scaling laws that break between small and large models echo findings in vitro failing in vivo; and countless papers report benchmark gains from local tweaks without pinpointing the causal mechanism. Even automated scientific workflows (AutoResearch), which generate hypotheses, control variables, run trials, and log results autonomously, are maturing first in AI precisely because computational experiments are easier to digitize than wet labs. We live in a startling inversion of theory and practice: humanity can now train systems that outperform us on formidable mathematical problems, yet we still lack a unified mathematical theory explaining why overparameterized networks generalize, why in-context learning works without weight updates, or why extra reasoning tokens unlock new capabilities. Understanding complex systems has become vastly harder than building them, and until our foundations in mathematics, physics, and biology catch up, the intelligences we engineer will remain marked by structural blind spots like time blindness.</p>
+          </div>
         </section>
 
         <hr class="section-divider">
 
         <section class="essay-section" id="sec-reproduction">
+          <div class="lang-zh">
           <h2>生命为何如此“铺张”地重来</h2>
 
           <p>聊到碳基大脑与硅基模型的分野，不少人感叹，人类之所以开始在智慧上被大模型甩开，归根结底是因为人类寿命太短，且后天苦读几十年的知识无法写进基因遗传给下一代，每一代新生儿都要从咿呀学语、加减乘除重新学起，这简直是难以想象的效率浪费。</p>
@@ -832,11 +1033,38 @@
           <p>至于“后天知识不能写进基因”所带来的学习开销，人类文明早就演化出了一套极其巧妙的外挂方案——语言、文字、典籍、学校和互联网。每一个降生的新生命，带着的其实是经过百万年演化筛选出的最新一版生物神经网络初始化架构，随后用十几二十年的成长时光，在人类文明千锤百炼整理好的高质量“语料库”上完成自己的预训练。反过来说，如果真把上一代人一辈子杂乱无章、充满特定时代偏见的记忆一股脑焊死在基因里，后代反而会像锁死了过拟合权重的旧模型一样，丧失面对剧变环境的可塑性。</p>
 
           <p>由此看来，大模型每一次换架构、重头预训练的迭代，和生物靠繁殖完成的一次进化，在底层逻辑上并没有任何本质区别。人们之所以惊骇于 AI 仿佛几年就走完了碳基生命百万年的路，真正的分水岭绝不在于“谁不浪费”，而在于单次迭代的时间尺度。人类把天量的算力、电力与工程智慧倾注在硅基芯片上，加上眼下还没有真正触及 Transformer 及其衍生范式的天花板，硬生生把一次“新架构设计—从头预训练—筛选淘汰”的完整代际周期压缩到了以月为单位；而生物进化受制于漫长的生殖发育周期与自然选择的统计筛选，想要在种群层面看到清晰可辨的硬件结构迭代，动辄需要以千年乃至万年计。人类并非输在每一代都要重头学习，我们只是第一次亲眼目睹两种同构的演化机器，在相差百万倍的时钟流速下同场奔跑。</p>
+          </div>
+          <div class="lang-en" lang="en">
+          <h2>Why Life Rebuilds So Extravagantly</h2>
+
+          <p>When people compare carbon-based brains with silicon models, a gloomy refrain has grown remarkably popular: humanity is supposedly losing ground to large language models because our lifespans are too short and acquired knowledge cannot be written into our genes, forcing every new generation to start over from babbling and basic arithmetic in a staggering waste of effort.</p>
+
+          <p>The argument sounds plausible on the surface, yet falls apart the moment you examine it closely.</p>
+
+          <p>Turn the lens back onto large language models and ask a blunt question: even if you supplied infinite data, infinite electricity, and infinite training time, could you ever keep fine-tuning and training GPT-2 until it outperformed today's GPT-6 Astra?</p>
+
+          <p>Absolutely not.</p>
+
+          <p>A model's ceiling is set from the bottom up by its architectural scale, information flow, and trainability. For a silicon model, architecture and weights are simply matrices and floating-point numbers running on chips. When engineers upgraded from GPT-2 to GPT-3, GPT-4, GPT-5, and onward to GPT-6 Astra, a system capable of operating software directly and carrying out complex scientific and security reasoning, they never tried to keep GPT-2 "immortal" and learning forever. Instead, they designed a new architecture, discarded the old weights altogether, randomly initialized a fresh blank set of parameters, and fed in the entire corpus of human knowledge to pre-train the new generation from scratch.</p>
+
+          <p>Pause and sit with that fact. Every architectural leap requires the newest frontier model to re-learn human knowledge from zero, yet nobody mocks GPT-6 for failing to inherit GPT-2's weights directly. Everyone understands that weights shaped inside an outdated matrix layout cannot simply be grafted onto a new architecture. Breaking through an old ceiling requires wiping the slate clean and pre-training anew.</p>
+
+          <p>Apply that exact same logic to biological life, and the mystery snaps into focus.</p>
+
+          <p>An organism's neural topology, sensory organs, and metabolic machinery are not software files that can be patched on the fly; its underlying hardware is encoded in DNA. Once an individual develops, it cannot hot-swap its germline genome mid-life to upgrade an early hominin brain into a modern human cortex. For biological hardware to undergo even a modest architectural iteration, there is only one viable path: continuous reproduction, genetic mutation and recombination, and generational turnover through aging and death.</p>
+
+          <p>This immediately illuminates one of nature's most puzzling spectacles: why nearly every organism, from plants to mammals, looks so extravagantly wasteful in reproduction. A fish releases tens of thousands of eggs; a tree casts billions of pollen grains into the wind; mammals pour vast metabolic budgets into courtship, gestation, and parenting, only for each individual to eventually decline and die. From the vantage point of a single life, mortality and starting school from scratch every generation feel like cruel futility. From the vantage point of architectural evolution, however, finite lifespans and relentless reproductive renewal are the exact mechanism carbon-based life uses to upgrade its neural hardware. Had primordial organisms been immortal and stopped iterating, this planet would never have grown a brain capable of studying the cosmos or building large language models.</p>
+
+          <p>As for the learning cost of non-heritable knowledge, human civilization long ago invented an external workaround: language, writing, libraries, schools, and the internet. Every newborn arrives carrying the latest evolutionarily vetted biological initialization architecture, then spends fifteen to twenty years pre-training on a curated high-quality corpus refined across human history. Conversely, hard-coding a parent's messy, era-bound memories directly into the genome would lock offspring into overfitted weights from a vanished environment, stripping away the very plasticity that allows humans to adapt when the world changes.</p>
+
+          <p>Seen clearly, every model generation that redesigns its architecture and pre-trains from scratch is functionally identical to a cycle of biological evolution through reproduction. The shock of watching AI race across what feels like millions of years of evolution in a handful of summers does not come from one side avoiding waste while the other suffers it. The true divide is iteration timescale. By pouring immense compute, electrical power, and engineering focus into silicon, while still operating below the ultimate ceiling of the Transformer paradigm, humanity has compressed a complete cycle of architectural redesign, pre-training from scratch, and selection down to months. Biological evolution, bound by physical gestation, maturation, and statistical selection across populations, typically requires millennia or tens of millennia to register measurable hardware iteration. Humanity is not losing because every generation has to learn anew; we are simply watching two isomorphic evolutionary engines run side by side on clocks separated by a factor of a million.</p>
+          </div>
         </section>
 
         <hr class="section-divider">
 
         <section class="essay-section" id="sec-climbing">
+          <div class="lang-zh">
           <h2>在宇宙容不下的空间里爬坡</h2>
 
           <p>把碳基进化与硅基训练并排摆在一起，越往深处看，就越会发现两者的呼应绝不仅仅是巧妙的类比，而是触及了同一类更为普遍的自然过程：在没有全知设计者预先算出最优解的前提下，系统凭借持续的外部反馈，在超高维的状态空间里一步步把适应环境的信息沉淀下来。</p>
@@ -892,11 +1120,70 @@
           <p>真正反直觉的，从来不是搜索空间有多浩瀚，而是在这样一片令人绝望的浩瀚荒漠里，系统仅仅依靠眼前极其短视的局部反馈，竟然就能稳稳摸索出高度复杂、运转精密的有效解。这反过来揭示了一个关于世界结构的秘密：那些有用的功能解，并不是孤零零散落在虚空里的孤岛，它们之间存在着某种分层、连续、可供局部反馈一步步向上攀爬的隐秘地貌。</p>
 
           <p>而生命与深度学习之间最深的共鸣，恰恰诞生在这场攀爬之中——两者不仅在适应环境，更在不知不觉间不断优化“自己被优化的能力”。在生物学中，这被称为可进化性（Evolvability）：自然界留存下来的基因与发育蓝图，不只是在当下恰好能活下来，更是那些更容易通过微小突变催生出新功能的架构。于是基因复制不断为演化腾出冗余的试错副本，基因重组把已经奏效的功能模块重新拼接，冗余基因在突变袭来时撑起缓冲垫，错综复杂的发育调控网络赋予了生物体面对扰动时的表型稳健性。令人惊叹的是，深度学习工程师在黑暗中摸索十几年总结出来的架构法宝，几乎一模一样地复刻了这套逻辑：混合专家模型（MoE）与模块扩展对应着基因复制，参数融合与模块化设计对应着重组与功能解耦，看似铺张的过参数化恰恰扮演着冗余基因的容错角色，分层表征与动态计算则遥遥呼应着发育调控网络。连残差连接、层归一化、注意力机制与精巧的参数初始化，都不是工程师往代码里硬塞进去的“智能”，它们真正干的活是打通梯度回传的血管，把网络的可训练性（Trainability）推向极致。从这个意义上讲，Transformer 的胜利，未必在于它是表达智能最优雅的终极形态，而在于它恰好是一块极度适合大规模梯度爬坡的沃土。</p>
+          </div>
+          <div class="lang-en" lang="en">
+          <h2>Climbing Through Spaces Larger Than the Universe</h2>
+
+          <p>Place carbon evolution and silicon training side by side, and the deeper you look, the clearer it becomes that their resonance goes far beyond poetic analogy. Both belong to a single universal class of natural processes: without an omniscient designer computing an optimal blueprint in advance, a system accumulates environment-adapted information inside an extraordinarily high-dimensional state space through persistent external feedback.</p>
+
+          <p>Natural selection has no idea how to draft a compound eye, and gradient descent has no idea how to wire a rigorous logical proof circuit. Yet supply a heritable carrier of state, a mechanism that continuously introduces variation or updates parameters, and an unforgiving evaluation signal from the surrounding world, and breathtaking functional structure grows on its own. In living systems, information is inscribed in DNA and gene regulatory networks; populations traverse genotype space evaluated by ecological reproductive fitness, updating across generations through mutation, recombination, and selection until organs, metabolism, and behavior emerge along billion-year trajectories. In silicon systems, information is compressed into neural weights and connectivity; optimization traverses ultra-high-dimensional parameter space evaluated by data distributions and interactive rewards, updating checkpoints through gradient descent and reinforcement learning until language, world knowledge, and reasoning emerge across pre-training and post-training.</p>
+
+          <p>What elevates this structural parallel into a serious scientific unification is its grounding in information theory. Evolutionary biologist Steven A. Frank argued this systematically in two landmark papers published in the <em>Journal of Evolutionary Biology</em>: <em>Natural Selection Maximizes Fisher Information</em> (2009) and <em>Natural Selection. V. How to Read the Fundamental Equations of Evolutionary Change in Terms of Information Theory</em> (2012). On Frank's reading, natural selection is not merely an ecological ledger of births and deaths; it is literally the process by which a population interacts with its environment and encodes useful environmental information into the distribution of its genes.</p>
+
+          <p>Look at three foundational equations drawn from seemingly unrelated disciplines side by side. Under pure natural selection, the frequency <span class="math-inline"><span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>+1)</span><span><span class="m-var">i</span></span></span></span> of genotype <span class="math-inline"><span class="m-var">i</span></span> in the next generation equals its current frequency <span class="math-inline"><span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>)</span><span><span class="m-var">i</span></span></span></span> multiplied by its relative fitness <span class="math-inline"><span class="m-var">w</span><sub class="m-sub"><span class="m-var">i</span></sub> / <span class="m-overbar"><span class="m-var">w</span></span></span>:</p>
+
+          <div class="math-display" role="math" aria-label="p_i^(t+1) = (p_i^(t) * w_i) / w_bar">
+            <span class="math-eq">
+              <span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>+1)</span><span><span class="m-var">i</span></span></span>
+              <span>=</span>
+              <span class="m-frac">
+                <span class="m-frac-num"><span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>)</span><span><span class="m-var">i</span></span></span> <span class="m-var">w</span><sub class="m-sub"><span class="m-var">i</span></sub></span>
+                <span class="m-frac-den"><span class="m-overbar"><span class="m-var">w</span></span></span>
+              </span>
+            </span>
+          </div>
+
+          <p>Step into a statistical inference classroom, and upon observing new evidence <span class="math-inline"><span class="m-var">D</span></span>, the posterior probability of hypothesis <span class="math-inline"><span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub></span> updates according to Bayes' theorem:</p>
+
+          <div class="math-display" role="math" aria-label="P(H_i | D) = P(H_i) P(D | H_i) / P(D)">
+            <span class="math-eq">
+              <span class="m-var">P</span>(<span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub> ∣ <span class="m-var">D</span>)
+              <span>=</span>
+              <span class="m-frac">
+                <span class="m-frac-num"><span class="m-var">P</span>(<span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub>)&thinsp;<span class="m-var">P</span>(<span class="m-var">D</span> ∣ <span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub>)</span>
+                <span class="m-frac-den"><span class="m-var">P</span>(<span class="m-var">D</span>)</span>
+              </span>
+            </span>
+          </div>
+
+          <p>Now inspect the pre-training objective driving modern large language models day and night. For a fixed data distribution <span class="math-inline"><span class="m-var">p</span><sub class="m-sub"><span class="m-op">data</span></sub></span>, minimizing cross-entropy loss over parameters <span class="math-inline"><span class="m-var">θ</span></span> is mathematically equivalent to pulling the model's distribution <span class="math-inline"><span class="m-var">p</span><sub class="m-sub"><span class="m-var">θ</span></sub></span> closer to reality by minimizing their KL divergence:</p>
+
+          <div class="math-display" role="math" aria-label="L(theta) = -E_{x ~ p_data}[log p_theta(x)] = H(p_data) + D_KL(p_data || p_theta)">
+            <span class="math-eq">
+              <span class="m-cal">ℒ</span>(<span class="m-var">θ</span>)
+              <span>=</span>
+              <span>−<span class="m-bb">𝔼</span><sub class="m-sub"><span class="m-var">x</span> ~ <span class="m-var">p</span><sub>data</sub></sub>[<span class="m-op">log</span> <span class="m-var">p</span><sub class="m-sub"><span class="m-var">θ</span></sub>(<span class="m-var">x</span>)]</span>
+              <span>=</span>
+              <span><span class="m-var">H</span>(<span class="m-var">p</span><sub class="m-sub"><span class="m-op">data</span></sub>)</span>
+              <span>+</span>
+              <span><span class="m-var">D</span><sub class="m-sub"><span class="m-op">KL</span></sub>(<span class="m-var">p</span><sub class="m-sub"><span class="m-op">data</span></sub> ∥ <span class="m-var">p</span><sub class="m-sub"><span class="m-var">θ</span></sub>)</span>
+            </span>
+          </div>
+
+          <p>Read together, their rhythm is uncanny: natural selection reshapes genotype distributions via fitness, Bayesian inference reshapes hypothesis distributions via evidence, and large language models reshape token distributions via error gradients. To be rigorous, this does not mean their dynamics are mathematically identical; gradient descent exploits continuous local slopes in differentiable spaces, whereas natural selection contends with finite population sampling and genetic drift. Yet under the lens of information theory, all three execute the same core movement: using feedback to steadily narrow the informational gap between an internal model and the external world.</p>
+
+          <p>This also dismantles a widespread intuitive misconception. Many people picture biological evolution and deep learning as extravagant "brute-force global search," as though enough samples and compute eventually overturn every stone. A quick combinatorial calculation shows that exhaustive search is physically impossible in our universe. Even for a modest one-billion-parameter network where every parameter takes only 0 or 1, the space of possible configurations reaches <span class="math-inline">2<sup class="m-sup">10<sup>9</sup></sup> ≈ 10<sup class="m-sup">301,029,996</sup></span>. In biology, even a tiny 1,000-base-pair strand of DNA already spans <span class="math-inline">4<sup class="m-sup">1000</sup> ≈ 10<sup class="m-sup">602</sup></span> possible sequences, dwarfing the roughly <span class="math-inline">10<sup class="m-sup">80</sup></span> atoms in the observable universe. Across four billion years of earthly evolution and every GPU cluster humanity has ever powered on, the states actually visited amount to less than a speck of dust inside the full space of possibilities.</p>
+
+          <p>What is truly counterintuitive is never how vast the search space is, but how reliably purely local, short-sighted feedback discovers intricate, well-functioning solutions inside such an unimaginably desolate expanse. That fact reveals something deep about the geometry of reality: viable solutions are not isolated needles lost in an empty void, but form layered, continuous ridges that local feedback can climb step by step.</p>
+
+          <p>And the deepest convergence between life and deep learning emerges right along that climb: both systems do not merely adapt to their environments, they continually optimize their own capacity to be optimized. Biologists call this evolvability. Surviving genomes and developmental blueprints are not just the ones that happen to work today; they are the ones structured so that small variations readily yield useful new phenotypes. Gene duplication frees spare copies for safe experimentation; recombination reassembles working modules; genetic redundancy cushions mutational shock; developmental regulatory networks confer phenotypic robustness against perturbation. Remarkably, deep learning engineers groping in the dark over the past decade rediscovered almost the exact same toolkit: mixture-of-experts architectures and module replication echo gene duplication; parameter merging and modular blocks echo recombination; heavy overparameterization plays the buffering role of genetic redundancy; hierarchical representations and dynamic compute mirror gene regulatory networks. Even residual connections, layer normalization, attention, and careful initialization do not hand-code intelligence into silicon; they open vascular highways for gradient flow, pushing trainability to the extreme. In this sense, the Transformer succeeded not necessarily because it is the most elegant ultimate representation of intelligence, but because it turned out to be exceptionally fertile ground for large-scale gradient climbing.</p>
+          </div>
         </section>
 
         <hr class="section-divider">
 
         <section class="essay-section" id="sec-feedback">
+          <div class="lang-zh">
           <h2>逆熵而上：从反馈闭环到循环本身的演化</h2>
 
           <p>行文至此，所有线索终于汇向标题里的那句追问：为什么一个仅仅遵循简单局部规则的系统，在持续的能量流入与反馈循环之下，竟然能够从混沌无序中自发逆熵而上，沉淀出远超初始状态的复杂智能？</p>
@@ -944,12 +1231,68 @@
           <p>面向更远的未来，真正值得追问的，或许不再是人类还能不能凭聪明才智再画出一个更精巧的神经网络图纸，而是另一个更深邃的问题：究竟什么样的动力学系统与物理载体——既能像生命那样扎根于连续的时空物理，又拥有开放而富有弹性的反馈闭环——能够持续高效地积累有用信息，甚至自发演化出更高级的信息积累机制？</p>
 
           <p>也许，等到我们真正摸到这个问题的答案时，我们触碰到的才不只是“人工智能”，而是碳基生命与硅基机器共同分享的那条关于智能的底层法则。</p>
+          </div>
+          <div class="lang-en" lang="en">
+          <h2>Against Entropy: From Feedback Loops to Loops That Evolve</h2>
+
+          <p>All these threads now converge on the central question posed in our title: how can a system governed solely by simple local rules swim upstream against entropy under continuous energy inflow and feedback loops, spontaneously crystallizing complex intelligence far richer than its starting state?</p>
+
+          <p>Fit together three pieces from non-equilibrium thermodynamics, origin-of-life research, and neuroscience, and the underlying physical picture snaps into place.</p>
+
+          <p>The first hurdle is the second law of thermodynamics. In any isolated system, total entropy increases irreversibly until everything settles into lifeless thermal equilibrium. How, then, do thriving organisms, human brains consuming roughly a fifth of the body's energy, and ten-thousand-GPU clusters roaring inside liquid-cooled data centers appear to defy the universe's most ironclad rule? In 1977, Nobel laureate Ilya Prigogine supplied the classic answer through his theory of dissipative structures. Whenever a system is open and driven far from thermal equilibrium, its total entropy change <span class="math-inline"><span class="m-var">dS</span></span> splits into internal entropy production plus external entropy exchange:</p>
+
+          <div class="math-display" role="math" aria-label="dS = d_e S + d_i S">
+            <span class="math-eq">
+              <span class="m-var">dS</span>
+              <span>=</span>
+              <span><span class="m-var">d</span><sub class="m-sub"><span class="m-var">e</span></sub><span class="m-var">S</span></span>
+              <span>+</span>
+              <span><span class="m-var">d</span><sub class="m-sub"><span class="m-var">i</span></sub><span class="m-var">S</span></span>
+            </span>
+          </div>
+
+          <p>Internal irreversible entropy production <span class="math-inline"><span class="m-var">d</span><sub class="m-sub"><span class="m-var">i</span></sub><span class="m-var">S</span></span> can never be negative, yet the entropy flow exchanged with the surroundings <span class="math-inline"><span class="m-var">d</span><sub class="m-sub"><span class="m-var">e</span></sub><span class="m-var">S</span></span> can. As long as a system draws in high-grade energy and exports waste heat so that exported entropy outpaces internal generation (that is, <span class="math-inline">−<span class="m-var">d</span><sub class="m-sub"><span class="m-var">e</span></sub><span class="m-var">S</span> &gt; <span class="m-var">d</span><sub class="m-sub"><span class="m-var">i</span></sub><span class="m-var">S</span></span>), it achieves genuine local entropy reduction (<span class="math-inline"><span class="m-var">dS</span> &lt; 0</span>) without violating the second law, carving out a local oasis of order while total cosmic entropy still climbs. In their 2017 <em>Physical Review Letters</em> paper <em>Stochastic Thermodynamics of Learning</em>, physicists Sebastian Goldt and Udo Seifert even quantified this link inside a neural learning model, showing that the amount of information a network extracts from its environment is strictly bounded by the thermodynamic dissipation spent to learn it.</p>
+
+          <p>Yet a sharp scientific boundary must be drawn right here: thermodynamic entropy, Shannon information entropy, and functional complexity are linked, but they are never interchangeable. A flawless quartz crystal possesses extraordinarily low thermodynamic entropy and immaculate physical order, yet remains inert and incapable of thought. Conversely, a completely random strand of DNA maximizes Shannon entropy while carrying virtually zero biological function. Pumping energy to maintain physical neatness is nowhere near enough to produce intelligence.</p>
+
+          <p>What turns a fleeting fluctuation of order into durable, cumulative information is the second piece: the feedback loop.</p>
+
+          <p>Imagine an open system in which thermal agitation briefly assembles a delicate pocket of structure. If that structure exerts no influence over the system's next state, ambient noise dissolves it within moments. The moment it feeds back to shape the conditions of its own regeneration, however, everything changes. Past outputs fold back to sculpt future states, giving transient patterns their first chance to be retained, amplified, selected by the environment, and recombined. In origin-of-life studies, complex systems theorist Stuart Kauffman popularized this idea through autocatalytic networks: inside Earth's primordial chemical soup, once molecular diversity crosses a threshold, subsets of molecules can lock into a closed catalytic cycle where A catalyzes B, B catalyzes C, and C accelerates the synthesis of A. Closing the loop grants a fragile reaction network the inertia to sustain and expand itself. Rigor demands noting that whether autocatalytic networks were the actual pathway of life's origin remains an open scientific question, yet they capture the decisive role of closure in making information persist.</p>
+
+          <p>Still, energy dissipation plus feedback closure do not automatically yield intelligence. Real-world loops can just as easily freeze into sterile repetition or explode into runaway chaos. To store memories durably while transmitting signals widely and generating fresh combinations, a system must walk a knife-edge known in complex systems science as the edge of chaos, and in neuroscience as the criticality hypothesis. Slip too far toward order (the subcritical regime) and the system turns rigid as ice, unable to propagate signals far or invent novel combinations. Slip too far toward disorder (the supercritical regime) and turbulent noise erases every trace before it can stick. Near criticality, stability and change coexist, letting long-range communication and lasting memory reinforce each other. In 2015, Viola Priesemann, Manuel S. Schröter, and colleagues tracked developing mouse hippocampal and cortical neuronal networks in vitro for four weeks using multi-electrode arrays in <em>Self-organization of information processing in developing neuronal networks</em>. Measuring active information storage and transfer entropy, they found that as immature neurons matured, information storage and transmission rose markedly in tight correlation with the network's spontaneous approach toward criticality. Here too scientific caution applies: whether intact living brains universally operate at strict criticality, and whether criticality is optimal for every computational task, remains actively debated.</p>
+
+          <p>Hold "feedback loops" and "information accumulation" up as a yardstick across the sweep from inorganic chemistry to modern AI, and a soaring ladder of nested scales comes into focus.</p>
+
+          <p>At the base, autocatalytic chemistry sustains fragile molecular loops across milliseconds to hours. Once life crosses the threshold of replication, entire biological species write ecological survival into genomes over generations and millennia through reproduction, variation, and selection. Zoom inside a single cell, and gene regulatory feedback stabilizes cellular identity and metabolism within seconds to hours. Multicellular animals then evolve nervous systems, where neural circuits and spike-timing plasticity accelerate adaptation down to milliseconds, allowing a single organism to distill lived experience into memory and world models within one lifetime. When brains give birth to language, writing, and scientific testing, human civilization raises a fresh loop above the individual, accumulating knowledge across years and centuries without waiting for genetic mutation. Today, silicon has picked up the baton: large language models compress human statistical and reasoning structure into weights across thousands of forward passes, backpropagation steps, and gradient updates on a scale of months, while tool-using AI agents with external memory close a real-time loop of action, environmental feedback, and memory revision across seconds to days.</p>
+
+          <p>Climb that ladder from bottom to top, and the universe's most captivating twist comes into view: <strong>what truly drives intelligence upward is not merely that loops accumulate information, but that loops themselves evolve.</strong></p>
+
+          <p>A first-order loop filters and stores information from its surroundings; over long stretches of selection, it eventually gives rise to a second-order loop, a faster and more agile adapter built to optimize how information is acquired. Life's crowning achievement exemplifies this leap: slow genetic evolution did not merely select heat-tolerant proteins, it evolved immune systems and brains, second-order loop machines capable of confronting unfamiliar threats within a single lifetime on scales of seconds and days. A parallel miracle is unfolding in silicon right now: trained on the seemingly mundane loop of next-token prediction, large language models unexpectedly gave rise to in-context learning and long-horizon reasoning capable of adapting on the fly without altering a single weight. And now the door to a third-order loop has swung open, as higher-order intelligence turns back to rewrite the rules of lower-order loops themselves. Humans invented the scientific method and gene editing to inspect and revise the biological rules that produced us; frontier models have begun generating synthetic training data, discovering better optimization algorithms, and assisting in the design of next-generation neural architectures. The optimization mechanism itself is becoming the next object of optimization.</p>
+
+          <p>If we distill this entire inquiry into a single testable working hypothesis (recognizing candidly that it remains a cross-disciplinary lens rather than a proven universal law, since feedback loops in nature just as often trigger oscillation, stagnation, or collapse), it reads as follows:</p>
+
+          <blockquote class="thesis-quote">
+            <p>Whenever an open system combines a sufficiently vast state space, continuous energy supply, nonlinear interactions, an information-retention mechanism, and selective feedback, it can swim upstream against entropy and steadily accumulate complex, functional informational structure.</p>
+          </blockquote>
+
+          <p>Looking back from this vantage point, much of the noise surrounding our opening debates clears away. There is no reason to despair over human mortality or the fact that acquired knowledge is not genetically inherited; that turnover is the evolutionary cost carbon-based hardware must pay to iterate its neural architecture, no different in principle from wiping old silicon weights to pre-train a new model generation from scratch, separated only by orders of magnitude in clock speed. Nor should we mistake AI-assisted proofs of the Navier-Stokes equations or the Riemann hypothesis for complete mastery of intelligence; as long as a system remains trapped inside the time blindness of discrete symbols and leans on hand-crafted tokenizers and positional patches, it remains a defective intelligence bounded by the limits of our current theories.</p>
+
+          <p>Looking ahead, the deepest question may no longer be whether human ingenuity can draft one more clever neural network diagram. It is something far more fundamental: what kinds of dynamical systems and physical substrates, rooted like living organisms in continuous spacetime yet endowed with open, resilient feedback loops, can continuously accumulate useful information and even evolve better mechanisms for accumulating information on their own?</p>
+
+          <p>Perhaps only when we touch the answer to that question will we encounter not merely "artificial intelligence," but the shared underlying law of intelligence uniting carbon life and silicon machines alike.</p>
+          </div>
         </section>
       </article>
 
       <footer class="article-footer">
-        <span>真正的智能：反馈循环下自发形成的有序结构</span>
-        <a class="back-to-top" href="#top">返回顶部</a>
+        <span>
+          <span class="lang-zh">真正的智能：反馈循环下自发形成的有序结构</span>
+          <span class="lang-en">True Intelligence: Spontaneous Order Emerging from Feedback Loops</span>
+        </span>
+        <a class="back-to-top" href="#top">
+          <span class="lang-zh">返回顶部</span>
+          <span class="lang-en">Back to top</span>
+        </a>
       </footer>
     </main>
   </div>
@@ -961,14 +1304,32 @@
       const progressBar = document.getElementById("progressBar");
       const progressPercent = document.getElementById("progressPercent");
       const themeRadios = document.querySelectorAll('input[name="theme"]');
+      const langRadios = document.querySelectorAll('input[name="lang"]');
+      const titles = {
+        zh: "真正的智能——反馈循环下自发形成的有序结构",
+        en: "True Intelligence: Spontaneous Order Emerging from Feedback Loops"
+      };
 
-      // Restore saved theme preference
+      function applyLanguage(nextLang) {
+        const lang = nextLang === "en" ? "en" : "zh";
+        root.setAttribute("data-lang", lang);
+        root.setAttribute("lang", lang === "en" ? "en" : "zh-CN");
+        document.title = titles[lang];
+        const activeRadio = document.getElementById("lang-" + lang);
+        if (activeRadio) activeRadio.checked = true;
+      }
+
+      // Restore saved theme and language preferences
       try {
-        const saved = localStorage.getItem("essay-theme");
-        if (saved === "dark" || saved === "light") {
-          root.setAttribute("data-theme", saved);
-          const activeRadio = document.getElementById("theme-" + saved);
-          if (activeRadio) activeRadio.checked = true;
+        const savedTheme = localStorage.getItem("essay-theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          root.setAttribute("data-theme", savedTheme);
+          const activeThemeRadio = document.getElementById("theme-" + savedTheme);
+          if (activeThemeRadio) activeThemeRadio.checked = true;
+        }
+        const savedLang = localStorage.getItem("essay-lang");
+        if (savedLang === "en" || savedLang === "zh") {
+          applyLanguage(savedLang);
         }
       } catch (e) {
         // Ignore storage restrictions on local file://
@@ -983,6 +1344,29 @@
           } catch (e) {
             // Ignore storage restrictions
           }
+        });
+      });
+
+      langRadios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          const scrollRatio = (function () {
+            const max = root.scrollHeight - window.innerHeight;
+            return max > 0 ? (window.scrollY || root.scrollTop) / max : 0;
+          })();
+          applyLanguage(radio.value);
+          try {
+            localStorage.setItem("essay-lang", radio.value);
+          } catch (e) {
+            // Ignore storage restrictions
+          }
+          // Keep approximate reading position and refresh scroll metrics
+          window.requestAnimationFrame(function () {
+            const newMax = root.scrollHeight - window.innerHeight;
+            if (newMax > 0 && scrollRatio > 0.02) {
+              window.scrollTo({ top: Math.round(scrollRatio * newMax), behavior: "auto" });
+            }
+            updateScroll();
+          });
         });
       });
 
