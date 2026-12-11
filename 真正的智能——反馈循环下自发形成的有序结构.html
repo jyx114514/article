@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>真正的智能——反馈循环下自发形成的有序结构</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --surface: #EEF1F6;
+      --surface-elevated: rgba(247, 248, 250, 0.92);
+      --text: #121821;
+      --text-muted: #4B5768;
+      --accent: #174E7C;
+      --accent-soft: rgba(23, 78, 124, 0.08);
+      --border: rgba(18, 24, 33, 0.12);
+
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+
+      /* Strictly locked 3-size body scale (H1 and header wordmark exempt) */
+      --text-heading: 1.625rem;
+      --text-body: 1.125rem;
+      --text-sm: 0.875rem;
+
+      --measure: 780px;
+      --header-h: 56px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0D131A;
+      --surface: #141D27;
+      --surface-elevated: rgba(13, 19, 26, 0.92);
+      --text: #E8EDF3;
+      --text-muted: #98A6B8;
+      --accent: #72B6EC;
+      --accent-soft: rgba(114, 182, 236, 0.12);
+      --border: rgba(232, 237, 243, 0.12);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: var(--text-body);
+      line-height: 1.92;
+      font-kerning: normal;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    /* Compact single-line header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background-color: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .site-header.is-scrolled {
+      background-color: var(--surface-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom-color: var(--border);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-links a {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .header-links a:hover,
+    .header-links a[aria-current="true"] {
+      color: var(--accent);
+    }
+
+    .header-links a[aria-current="true"] {
+      font-weight: 600;
+    }
+
+    /* Segmented theme switch (non-button selection control) */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--surface);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      flex-shrink: 0;
+    }
+
+    .theme-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .theme-switch label {
+      cursor: pointer;
+      padding: 3px 10px;
+      border-radius: 4px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      user-select: none;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .theme-switch input:checked + label {
+      background-color: var(--bg);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .theme-switch input:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: transparent;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 100%;
+      background-color: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    /* Page architecture: opens directly into the typographic document sheet */
+    .page-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 40px 24px 112px;
+      display: grid;
+      grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 64px);
+      gap: 0 48px;
+      align-items: start;
+    }
+
+    /* Left margin reading rail (desktop only) */
+    .chapter-rail {
+      position: sticky;
+      top: calc(var(--header-h) + 40px);
+      padding-top: 8px;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+    }
+
+    .rail-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 14px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-list a {
+      display: block;
+      position: relative;
+      color: var(--text-muted);
+      text-decoration: none;
+      line-height: 1.45;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .rail-list a::before {
+      content: "";
+      position: absolute;
+      left: -15px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background-color: var(--accent);
+      opacity: 0;
+      transform: scaleY(0.4);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .rail-list a:hover {
+      color: var(--text);
+    }
+
+    .rail-list a[aria-current="true"] {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .rail-list a[aria-current="true"]::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .rail-meta {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.65;
+    }
+
+    /* Main editorial column */
+    .article-column {
+      max-width: var(--measure);
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .article-header {
+      padding-bottom: 36px;
+      margin-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .article-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2.125rem, 4.4vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .article-byline {
+      margin: 20px 0 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+    }
+
+    /* Sections & typography */
+    .essay-section {
+      margin-top: 64px;
+      scroll-margin-top: calc(var(--header-h) + 28px);
+    }
+
+    .essay-section:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background-color: var(--border);
+      margin: 64px 0 0;
+    }
+
+    .essay-section h2 {
+      margin: 0 0 28px;
+      font-family: var(--font-serif);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .essay-section > p {
+      text-indent: 2em;
+    }
+
+    .essay-section p {
+      margin: 0 0 1.45em;
+      font-size: var(--text-body);
+      line-height: 1.92;
+      color: var(--text);
+      text-align: justify;
+      text-justify: inter-ideograph;
+    }
+
+    .essay-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .essay-section em {
+      font-style: italic;
+    }
+
+    .essay-section strong {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .inline-token {
+      font-family: var(--font-sans);
+      font-size: 0.92em;
+      padding: 0.08em 0.38em;
+      border-radius: 3px;
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    /* Pullquotes / Core theses */
+    .thesis-quote {
+      margin: 32px 0;
+      padding: 20px 26px;
+      border-left: 3px solid var(--accent);
+      background-color: var(--surface);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .thesis-quote p {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.82;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+    }
+
+    /* Pure HTML + CSS Publication Math Typography (zero external JS dependency) */
+    .math-display {
+      margin: 30px 0;
+      padding: 22px 24px;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", var(--font-serif);
+      font-size: var(--text-body);
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .math-eq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32em;
+      white-space: nowrap;
+    }
+
+    .math-inline {
+      font-family: Georgia, "Times New Roman", var(--font-serif);
+      white-space: nowrap;
+      padding: 0 0.08em;
+      text-indent: 0;
+    }
+
+    .math-inline *,
+    .math-display * {
+      text-indent: 0;
+    }
+
+    .m-op {
+      font-style: normal;
+      font-weight: 400;
+    }
+
+    .m-var {
+      font-style: italic;
+    }
+
+    .m-cal {
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .m-bb {
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .m-eq-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.08em;
+    }
+
+    .m-sub {
+      font-size: 0.72em;
+      vertical-align: -0.25em;
+      line-height: 0;
+    }
+
+    .m-sub sub {
+      font-size: 0.78em;
+      vertical-align: -0.2em;
+      font-style: normal;
+      line-height: 0;
+    }
+
+    .m-sup {
+      font-size: 0.72em;
+      vertical-align: 0.45em;
+      line-height: 0;
+    }
+
+    .m-sub-sup {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      vertical-align: -0.22em;
+      margin-left: 0.05em;
+      line-height: 1.02;
+      gap: 0.06em;
+      font-size: 0.68em;
+      text-indent: 0;
+    }
+
+    .m-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      line-height: 1.25;
+    }
+
+    .m-frac-num {
+      padding: 0 0.28em 0.16em;
+      border-bottom: 1px solid currentColor;
+      text-align: center;
+    }
+
+    .m-frac-den {
+      padding: 0.16em 0.28em 0;
+      text-align: center;
+    }
+
+    .m-sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .m-sqrt-bar {
+      border-top: 1px solid currentColor;
+      padding: 0.04em 0.14em 0;
+      margin-left: 0.02em;
+    }
+
+    .m-overbar {
+      position: relative;
+      display: inline-block;
+      line-height: 1.05;
+      padding-top: 0.06em;
+      text-indent: 0;
+    }
+
+    .m-overbar::before {
+      content: "";
+      position: absolute;
+      left: 0.04em;
+      right: -0.02em;
+      top: 0.14em;
+      border-top: 1px solid currentColor;
+    }
+
+    .m-paren-tall {
+      font-size: 2.15em;
+      font-weight: 300;
+      line-height: 0.8;
+      transform: translateY(-0.04em);
+      margin: 0 0.02em;
+    }
+
+    /* Footer */
+    .article-footer {
+      margin-top: 72px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+    }
+
+    .back-to-top {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 160ms var(--ease-out);
+    }
+
+    .back-to-top:hover {
+      opacity: 0.78;
+    }
+
+    /* Scroll reveal (below-the-fold sections only, never traps content invisible) */
+    .reveal-ready {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+    }
+
+    .reveal-ready.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive breakpoints */
+    @media (min-width: 1280px) {
+      :root {
+        --measure: 880px;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      :root {
+        --measure: 980px;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .page-shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 32px 24px 96px;
+      }
+
+      .chapter-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .header-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --text-heading: 1.375rem;
+        --text-body: 1.0625rem;
+      }
+
+      .header-inner {
+        padding: 0 18px;
+      }
+
+      .page-shell {
+        padding: 24px 18px 80px;
+      }
+
+      .article-header {
+        padding-bottom: 28px;
+        margin-bottom: 32px;
+      }
+
+      .article-title {
+        font-size: clamp(1.75rem, 7.6vw, 2.25rem);
+        line-height: 1.26;
+      }
+
+      .essay-section {
+        margin-top: 48px;
+      }
+
+      .section-divider {
+        margin-top: 48px;
+      }
+
+      .essay-section p {
+        text-align: left;
+      }
+
+      .thesis-quote {
+        padding: 16px 18px;
+      }
+
+      .math-display {
+        padding: 18px 14px;
+        font-size: 0.9375rem;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+
+      .reveal-ready {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="wordmark" href="#top">真正的智能</a>
+      <nav class="header-nav" aria-label="文章导航">
+        <ul class="header-links">
+          <li><a href="#sec-bitter-lesson" data-nav="sec-bitter-lesson">放手与设计</a></li>
+          <li><a href="#sec-time-blind" data-nav="sec-time-blind">时间盲区</a></li>
+          <li><a href="#sec-reproduction" data-nav="sec-reproduction">生命的铺张</a></li>
+          <li><a href="#sec-climbing" data-nav="sec-climbing">空间爬坡</a></li>
+          <li><a href="#sec-feedback" data-nav="sec-feedback">逆熵与循环</a></li>
+        </ul>
+        <div class="theme-switch" role="radiogroup" aria-label="阅读主题">
+          <input type="radio" name="theme" id="theme-light" value="light" checked>
+          <label for="theme-light">纸白</label>
+          <input type="radio" name="theme" id="theme-dark" value="dark">
+          <label for="theme-dark">墨夜</label>
+        </div>
+      </nav>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="chapter-rail" aria-label="章节目录">
+      <ul class="rail-list">
+        <li><a href="#sec-bitter-lesson" data-rail="sec-bitter-lesson">当“放手”比“设计”走得更远</a></li>
+        <li><a href="#sec-time-blind" data-rail="sec-time-blind">会证明黎曼猜想的“时间盲”</a></li>
+        <li><a href="#sec-reproduction" data-rail="sec-reproduction">生命为何如此“铺张”地重来</a></li>
+        <li><a href="#sec-climbing" data-rail="sec-climbing">在宇宙容不下的空间里爬坡</a></li>
+        <li><a href="#sec-feedback" data-rail="sec-feedback">逆熵而上：从反馈闭环到循环本身的演化</a></li>
+      </ul>
+      <div class="rail-meta">
+        <div>全文约 6,500 字</div>
+        <div>阅读进度 <span id="progressPercent">0%</span></div>
+      </div>
+    </aside>
+
+    <main class="article-column">
+      <header class="article-header">
+        <h1 class="article-title">真正的智能——反馈循环下自发形成的有序结构</h1>
+        <div class="article-byline">
+          
+        </div>
+      </header>
+
+      <article>
+        <section class="essay-section" id="sec-bitter-lesson">
+          <h2>当“放手”比“设计”走得更远</h2>
+
+          <p>2019 年，强化学习先驱 Richard Sutton 写过一篇极具穿透力的短文《苦涩的教训》（<em>The Bitter Lesson</em>）。他在文章里留下了一个冷酷却简洁的判断：</p>
+
+          <blockquote class="thesis-quote">
+            <p>长期来看，能够持续利用更多计算资源的通用学习与搜索方法，往往会战胜依赖人类手工知识和领域规则的精巧方法。</p>
+          </blockquote>
+
+          <p>回望人工智能七十年的来时路，这句判断几乎像一条宿命般的递进法则。最早在国际象棋、语音识别和计算机视觉领域，研究者倾注了数十年心血，试图把人类的棋局直觉、声学语法以及像 SIFT、HOG 这样的局部视觉特征一条条写进程序；这些凝结着人类智慧的规则确实在早期带来了立竿见影的红利，却也在算力与数据放大后迅速变成了天花板，最终被深蓝的大规模搜索以及端到端的深度神经网络悄然超越。到了曾被视为“人类直觉最后堡垒”的围棋，AlphaGo 干脆绕开了几百年积淀下来的定式与死活教条，仅凭深度学习、蒙特卡洛树搜索与自我博弈，便在算力中长出了人类棋手从未见过的招法。</p>
+
+          <p>进入大语言模型时代，这条“放手”的轨迹进一步向外延伸：训练阶段不断扩大参数、数据与算力规模（Scaling），对应着 Sutton 笔下的学习；推理阶段则开始分配更多思考步数、代码执行与自我校验的预算（Reasoning），对应着 Sutton 笔下的搜索。就在不久前，OpenAI 在蛋白质生物学领域发表了 <em>GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models</em>，把这场交权推向了一个更令人意外的领域。过去，AI 蛋白质设计是一条高度精密的专用流水线——先由 RFdiffusion 生成蛋白骨架，再由 ProteinMPNN 匹配氨基酸序列，最后交由 AlphaFold 预测并校验三维折叠，每一个环节都凝结着结构生物学的硬编码先验。而这项研究偏要问一个反直觉的问题：不专门训练蛋白质模型，也不依赖专用工具链，单靠通用大模型自身的生物学知识、数学推理、代码执行和迭代验证，能否直接涌现出“内在蛋白质能力”？实验给出的回答颇具震撼力。随着推理预算拉高，GPT-6 系列模型在局部对接、突变效应预测等任务上不仅足以与部分专用模型分庭抗礼，它所设计的 322 个针对 VEGF-A、PD-L1、IL-17A 等疾病相关靶点的小蛋白结合剂中，有 35 个在湿实验室里验证了真实结合，命中率达到约 10.9%。当然，它在全局全链条折叠预测上依然明显落后于 AlphaFold 这类专用结构模型；通用范式并没有一夜之间抹杀专用工具的价值，但它再次敲响了警钟——不要过早把人类手工编码的领域知识，当成通往更高能力的必经之路。</p>
+
+          <p>沿着这股追问继续往下挖，一个颇具讽刺意味的问题就浮出了水面：既然手工先验一再成为智能的上限，那么今天托起整个大模型时代的 Transformer 架构里，是不是也还留着人类悄悄塞进去的“拐杖”？</p>
+
+          <p>答案几乎不言自明，最显眼的两根拐杖，就藏在模型吞咽世界的最底层——分词器（Tokenizer）与位置编码（Positional Encoding）。</p>
+
+          <p>在模型真正开始学习之前，分词器就已经替它裁定好了“信息该切多大块”：哪些字符合并成一个token，哪些词根词缀共享表征，全凭预先跑完的统计切分一锤定音。可真实世界里的语义粒度从来不是僵死的。做拼写纠错时，单个字符才是最自然的落脚点；分析句法时，完整的词才有意义；进入逻辑推演，短语乃至整句命题才是思维的单位；而如果把目光投向 DNA 序列，单碱基突变、转录因子结合基序（motif）、基因外显子与远端调控元件之间，更横跨着数个数量级的尺度。把“biological”硬生生劈成 <span class="inline-token">bio</span> 和 <span class="inline-token">logical</span>，说到底只是为了压短序列长度、控制注意力计算开销的工程妥协。如果智能真的可以摆脱这副提前画好格子的眼镜，模型理应具备自适应形成信息单元的能力，在连续的隐空间里随上下文与任务动态划定边界。</p>
+
+          <p>比分词器更耐人寻味的，是位置编码。标准自注意力机制的数学形式非常干净：</p>
+
+          <div class="math-display" role="math" aria-label="Attention(Q, K, V) = softmax(Q K transpose divided by square root of d_k) V">
+            <span class="math-eq">
+              <span class="m-eq-group"><span class="m-op">Attention</span>(<span class="m-var">Q</span>, <span class="m-var">K</span>, <span class="m-var">V</span>)</span>
+              <span>=</span>
+              <span class="m-eq-group">
+                <span class="m-op">softmax</span>
+                <span class="m-paren-tall">(</span>
+                <span class="m-frac">
+                  <span class="m-frac-num"><span class="m-var">QK</span><sup class="m-sup"><span class="m-var">T</span></sup></span>
+                  <span class="m-frac-den">
+                    <span class="m-sqrt"><span>√</span><span class="m-sqrt-bar"><span class="m-var">d</span><sub class="m-sub"><span class="m-var">k</span></sub></span></span>
+                  </span>
+                </span>
+                <span class="m-paren-tall">)</span>
+                <span class="m-var">V</span>
+              </span>
+            </span>
+          </div>
+
+          <p>正因为这份干净，如果不附加额外约束，这套运算对输入序列的先后顺序完全无动于衷，具有严格的置换等变性。于是研究者不得不显式地把位置信息“贴”上去——从早期的绝对位置编码、相对位置偏置，到如今广受欢迎的旋转位置编码（RoPE）和 ALiBi。哪怕巧妙如 RoPE，骨子里依然是在替模型预设一条公理：两个token之间的相对距离，应当由某种既定的三角旋转关系来刻画。</p>
+
+          <p>只要把这套假设放进真实的细胞核里，它的裂痕便暴露无遗。不妨想象一条 DNA 链上的两个调控基序 Motif A 和 Motif B。一种情形下，它们在线性序列上仅仅相隔 100 个碱基对；另一种情形下，它们被远远拉开到 100,000 个碱基对之外。在线性位置编码眼里，这两种距离天差地别，可在真实的细胞核中，染色质会发生精妙的三维折叠，相距十万碱基的两个元件完全可能被折叠到贴身相触，从而产生几乎一致的功能调控——线性距离往往只是真实关联的代理变量，而非关系本身。更棘手的问题还藏在分词器与位置编码的交界处：假如两个长度悬殊的 DNA 基序在切分时都被各自压缩成了一个单独的token，那么token层面的间隔便会让真实的碱基物理距离彻底失真。可对于 DNA 而言，碱基间的精确距离本身就写着生物学意义，无论是转录因子的协同结合、分子间的空间位阻，还是 DNA 双螺旋每圈约十个碱基对的周期性朝向，都对实际跨度极其敏感；更不用说，把多个碱基打包塞进一个token时，基序内部精细的碱基信息也随之被抹平了。</p>
+
+          <p>当然，反思位置编码并不能滑向另一个极端。在信息论的底线上，去掉显式位置编码绝不等于系统可以彻底抛弃顺序信息。假如把一段文本 <span class="inline-token">A B C D</span> 打乱成 <span class="inline-token">C A D B</span>，而网络架构本身对排列顺序完全盲目，再庞大的参数量也无法凭空猜出原本的因果先后。顺序必须经由某种物理或数学机制流进系统——它可以是因果掩码确立的前后方向，可以是循环网络或状态空间模型（如 Mamba、RetNet）随序列演化的内部隐状态，也可以是系统在动态交互中自发长出的潜拓扑结构。</p>
+
+          <p>顺着这条思路再往前迈一步，一个比“继续堆叠 Transformer 层数”更激进的方向就清晰起来：或许我们真正该交还给学习过程的，不只是权重里的知识，而是信息组织结构本身。生物神经系统从来不是先领到一张画好的全局布线图再开始思考；神经元之间的连接强弱、局部拓扑乃至响应尺度，本身就是在运行、适应与反馈之中边走边塑形的。</p>
+        </section>
+
+        <hr class="section-divider">
+
+        <section class="essay-section" id="sec-time-blind">
+          <h2>会证明黎曼猜想的“时间盲”</h2>
+
+          <p>既然人类手工设定的边界总显得笨拙，那智能是不是压根无法被设计，只能靠海量算力等它盲目涌现？</p>
+
+          <p>事实并非如此。智能并非完全不可设计，真正困住我们的，是人类现有的数学、物理与生物学理论还远远不够完备——它们只够支撑我们设计出“有缺陷的智能”。</p>
+
+          <p>没有比 2026 年秋天的科学新闻更能映照这种撕裂感了。短短两三个月里，人工智能接连撼动了两座“千禧年大奖难题”。9 月，OpenAI 动用约一万个并行协作的 AI 智能体，耗费约 88 小时并结合形式化证明语言 Lean，给出了三维纳维–斯托克斯（Navier–Stokes）方程在光滑外力作用下存在有限时间奇点（“爆破”解）的形式化证明；紧接着在 11 月，数学家 Levent Alpöge 与 Anthropic 内部定制版 Claude 联手发布了约 1700 万行 Lean 代码，宣称完成了经典黎曼猜想及狄利克雷 L 函数广义黎曼猜想的形式化证明，并在次日通过了 Lean FRO 与 Mathlib 团队的代码逻辑编译认证。</p>
+
+          <p>然而，一个极具反讽意味的现实紧随其后：哪怕今天最顶尖的模型已经能协助人类攻克纳维–斯托克斯方程和黎曼猜想，它对“时间”的感知依然一塌糊涂。</p>
+
+          <p>如果不给大模型外挂一个系统时钟、不断把“当前时刻 21:43:05”转译成可读文字塞进上下文，它根本分辨不出刚才过去了一秒钟，还是整整三天。为什么会出现如此极端的割裂——抽象符号推演强到足以让人类数学家汗颜，对宇宙中最朴素的时间流逝却毫无知觉？</p>
+
+          <p>症结就藏在信息的载体里。token所传递的“时间”，只是人类在漫长生命里体验过时间之后，提炼总结出来的二手符号经验，而不是token在被计算出来这一物理过程中的真实耗时。当模型读到“漫长的五分钟”或“电光石火的刹那”时，它调动的只是这些词汇在语料库里的统计共现；至于显卡集群吐出下一个token究竟花了 10 毫秒还是 10 秒钟，哪怕在两个字之间机房断电沉寂了整整一年，时间流逝本身都没有在矩阵乘法里留下哪怕一丝物理痕迹。这使得大模型对时间的把握，与一位先天失明者对颜色的理解没有任何本质区别：盲人可以把电磁波谱、光学折射与色彩心理学讲得头头是道，甚至比绝大多数明眼人更懂构图与配色，可“红色迎面扑来的视觉质感”，从未真正流淌在他的底层神经信号里。大模型之于时间，恰恰如此——概念上无所不知，感知上彻底失明。</p>
+
+          <p>转头望向生物神经系统，你会立刻明白什么叫作刻在硬件里的原生时空。</p>
+
+          <p>碳基生命从受精卵分裂的那一刻起，就浸泡在连续流淌的物理时间与三维空间里，它的计算底材根本不需要事后打什么位置编码补丁，因为物理延迟与空间弥散本身就是它运算的一部分。神经冲动并不是光速瞬移的信号：无髓鞘的细神经纤维传导速度慢至每秒半米到两米，而粗大的有髓鞘纤维则可飙升至每秒百米以上。每个人几乎都体验过那个经典的瞬间——手指无意碰到滚烫的水杯，你总是“先缩手，后感觉痛”。这是因为伤害性刺激先在脊髓层面走完一条极短的屈肌反射弧，几十毫秒内便触发本能抽离，而真正让你意识到剧痛的信号，还得沿着更慢的上行通路一路爬上大脑皮层。解剖路径的长短直接换算成物理时间的先后，空间坐标与时间延迟在神经硬件里是被焊死在一起的。</p>
+
+          <p>更精妙的时空编排，藏在神经系统的化学信使之间。大脑里绝不是只有一种统一节奏的“矩阵运算”，而是同时运转着快慢交错的多重信号网络。像谷氨酸和 GABA 这样的经典神经递质，走的是“有线点对点专线”：它们被精准释放进仅约 20 纳米宽的突触间隙，直接推开离子型受体通道，整套起落精准到 1 至 2 毫秒。正是这种毫秒级的凌厉节奏，撑起了神经系统的脉冲时间编码与脉冲时间依赖可塑性（STDP）——前后两个神经元谁早发放几毫秒、谁晚发放几毫秒，直接决定了它们之间的突触连接是增强还是削弱。而另一边，多巴胺、血清素、去甲肾上腺素和神经肽等神经调质，则走着“无线广播”式的容积传输路径：它们从轴突膨体弥散开来，在细胞外液里漫过微米乃至毫米的空间，结合 G 蛋白偶联受体并启动胞内第二信使级联反应，影响可以绵延数百毫秒、数分钟乃至数小时，默默调校着整片局部脑区的兴奋阈值、注意状态与学习门控。不同的释放速度、扩散半径与作用时长层层叠叠，让生物神经系统的底层天然充盈着关于“何时”与“何处”的物理质感。</p>
+
+          <p>看清了这一层，也就很容易理解，为什么今天的深度学习在气质上越来越像一门“反直觉的实验科学”。</p>
+
+          <p>早期机器学习的核心问题，是如何设计一个在数学上足够优雅、能够有效描述现实的模型。那时候的研究者推崇数学家的审美：精心提炼输入特征，构造具有良好凸性质的目标函数，严格限制模型参数规模以防过拟合，并力求在纸面上证明收敛性与泛化误差上界——支持向量机、核方法和概率图模型都是这套范式的杰作，可一旦踏入纷繁复杂的开放世界，它们往往显得力不从心。深度学习改变了这一问题：与其由人类费尽心力去寻找有效特征，不如把原始数据直接交给多层次的神经网络，让模型在超高维的非凸损失景观里通过梯度下降自行生长出表征，甚至打破“参数越多越容易过拟合”的旧直觉，发现大规模过参数化反而能够改善泛化。而大语言模型又将这一思路向前推进了一步。研究者不再为每一种具体任务单独设计模块与目标函数，也不再手写显式的推理步骤，而是尝试仅凭“预测下一个token”这样朴素到近乎粗暴的通用目标，让翻译、编程、数学推理乃至工具调用等迥异的能力，在共享同一套参数的大规模并行矩阵乘法里逐渐涌现出来。</p>
+
+          <p>从这个角度看，机器学习的发展史，本身就是人类一步步将信息表征、任务边界与求解策略的权力交还给计算系统的历史。Transformer 真正了不起的地方，从来不是它用精巧的数学公式“直接设计出了智能”；它的思路反而朴素得近乎笨拙——既然搞不清楚哪些词之间藏着深层联系，干脆让所有位置两两计算相关性，再叠上残差连接、归一化与前馈网络，把剩下的交给海量数据与算力去塑造。</p>
+
+          <p>这与生物学中的定向进化（Directed Evolution）有着惊人的神似。理性蛋白质设计试图先彻底解出蛋白质折叠的能量与结构方程，再像画工程图纸一样正向设计出目标分子；而定向进化则是另一套哲学——制造变异、施加选择压力、筛选优胜者、反复迭代，即便科学家并不完全明白某几个氨基酸突变为何奏效，依然能筛选出催化效率惊人的酶。两者本质上都在做同一件事：当正向设计的复杂性远远超出当前理论的射程时，把它转化为一个可以不断搜索与优化的迭代问题。</p>
+
+          <p>代价也随之而来。计算机科学内部正在悄悄裂变成两种截然不同的研究文化：一种延续着数学与工程的传统，专注如何精密地构造计算系统；另一种则越来越像实验生物学，不得不面对人类亲手造出来的黑箱复杂系统，像观察自然界一样去研究它为何会涌现出某种行为。今天大模型实验室里的日常焦灼——高昂的 GPU 与数据成本对应着生物实验室的试剂与动物开销，随机种子与训练配置的复现难题对应着细胞状态与批次效应，小模型上成立的规律在大模型上突然失效对应着体外实验难以照搬进活体，无数论文追逐着局部模块微调与跑分上升却说不清背后的因果通路——几乎与分子细胞生物学一一映照。甚至连自动生成假说、控制变量、执行实验并记录反馈的自动化科研（AutoResearch），之所以率先在 AI 领域跑通雏形，也正是因为计算实验比湿实验更容易彻底数字化。我们正身处一个前所未有的理论倒挂时代：人类已经能够训练出在许多数学难题上超过自己的系统，却依然拿不出一套完整的数学理论，去彻底解释过参数化为何能泛化、上下文学习为何无需改写权重、多吐出一些推理token为何就能点亮解题能力。复杂系统的理论难度早已甩开了工程构造的难度，而在底层数学、物理与生物理论补齐之前，我们亲手造出的智能，注定还会带着类似“时间盲”这样的深层残缺。</p>
+        </section>
+
+        <hr class="section-divider">
+
+        <section class="essay-section" id="sec-reproduction">
+          <h2>生命为何如此“铺张”地重来</h2>
+
+          <p>聊到碳基大脑与硅基模型的分野，不少人感叹，人类之所以开始在智慧上被大模型甩开，归根结底是因为人类寿命太短，且后天苦读几十年的知识无法写进基因遗传给下一代，每一代新生儿都要从咿呀学语、加减乘除重新学起，这简直是难以想象的效率浪费。</p>
+
+          <p>这种说法乍听合情合理，细究之下却漏洞百出。</p>
+
+          <p>只要把目光转回大模型自己，问一个最直白的问题，这套论调就会瞬间瓦解：就算给你无限的数据、无限的电力和无限的训练时间，你无论怎样继续喂养、微调当年的 GPT-2，它有没有哪怕一丝可能比得过今天的 GPT-6 Astra？</p>
+
+          <p>答案是绝对不可能。</p>
+
+          <p>一个模型的能力上限，从根子上就被它的架构规模、信息流通方式与可训练性锁死了。对于硅基模型而言，架构与权重本质上只是一堆运行在芯片上的矩阵和浮点数。当人类想让模型从 GPT-2 一路跨越到 GPT-3、GPT-4、GPT-5，直至今天能自主操作软件、胜任复杂科研与安全推演的 GPT-6 Astra 时，工程师们从来没有执着于让 GPT-2 “长生不老”地永远学下去；他们做的是另一件事——设计全新的模型架构，把旧模型的权重彻底丢在一边，重新随机初始化一套空白参数，然后把整个人类互联网的语料搬来，让新模型从零开始重新预训练。</p>
+
+          <p>停下来想想这件事。每一次换代，新一代大模型都在不厌其烦地“从头重学人类知识”，却从没有人嘲笑 GPT-6 没能直接继承 GPT-2 的权重是一种愚蠢的浪费。因为所有人都明白，旧架构里学成的参数根本塞不进新架构的矩阵里；想要捅破旧架构的天花板，推倒重来、从头预训练，恰恰是跨越代际必须支付的代价。</p>
+
+          <p>把同样的逻辑放回碳基生命，一切豁然开朗。</p>
+
+          <p>生物的神经网络拓扑、感官器官与代谢供能这些底层“硬件”，并不像代码那样可以随时改写，而是全部编码在 DNA 里。一个发育成型的生命个体，绝不可能在活着的中途原地重写自己的生殖细胞基因组，把南方古猿的脑容量直接“热更新”成现代智人的大脑皮层。于是，生物硬件想要完成哪怕一次微小的架构迭代，唯一走得通的路，就是不断繁殖、让基因在突变与重组中试错、并通过个体的衰老与更替完成淘汰。</p>
+
+          <p>这也一下子揭开了自然界一个常令人困惑的谜团：为什么从植物到动物，几乎所有生物在生殖这件事上都显得如此“铺张浪费”？一条鱼动辄产卵数万枚，一棵树向风中抛洒亿万颗花粉，哺乳动物不惜透支自身能量去求偶、孕育与抚养，而单个个体终究难逃凋零。站在个体的立场，死亡与每一代人从头读书看起来像一场残酷的徒劳；可一旦抬高到物种架构演化的视角，有限的寿命与繁复的繁殖更替，正是碳基生命用来升级神经硬件的必由之路。倘若远古的原始生命真的永生不死、不再繁衍换代，这颗星球上压根不会长出能够仰望星空、甚至亲手造出大模型的现代大脑。</p>
+
+          <p>至于“后天知识不能写进基因”所带来的学习开销，人类文明早就演化出了一套极其巧妙的外挂方案——语言、文字、典籍、学校和互联网。每一个降生的新生命，带着的其实是经过百万年演化筛选出的最新一版生物神经网络初始化架构，随后用十几二十年的成长时光，在人类文明千锤百炼整理好的高质量“语料库”上完成自己的预训练。反过来说，如果真把上一代人一辈子杂乱无章、充满特定时代偏见的记忆一股脑焊死在基因里，后代反而会像锁死了过拟合权重的旧模型一样，丧失面对剧变环境的可塑性。</p>
+
+          <p>由此看来，大模型每一次换架构、重头预训练的迭代，和生物靠繁殖完成的一次进化，在底层逻辑上并没有任何本质区别。人们之所以惊骇于 AI 仿佛几年就走完了碳基生命百万年的路，真正的分水岭绝不在于“谁不浪费”，而在于单次迭代的时间尺度。人类把天量的算力、电力与工程智慧倾注在硅基芯片上，加上眼下还没有真正触及 Transformer 及其衍生范式的天花板，硬生生把一次“新架构设计—从头预训练—筛选淘汰”的完整代际周期压缩到了以月为单位；而生物进化受制于漫长的生殖发育周期与自然选择的统计筛选，想要在种群层面看到清晰可辨的硬件结构迭代，动辄需要以千年乃至万年计。人类并非输在每一代都要重头学习，我们只是第一次亲眼目睹两种同构的演化机器，在相差百万倍的时钟流速下同场奔跑。</p>
+        </section>
+
+        <hr class="section-divider">
+
+        <section class="essay-section" id="sec-climbing">
+          <h2>在宇宙容不下的空间里爬坡</h2>
+
+          <p>把碳基进化与硅基训练并排摆在一起，越往深处看，就越会发现两者的呼应绝不仅仅是巧妙的类比，而是触及了同一类更为普遍的自然过程：在没有全知设计者预先算出最优解的前提下，系统凭借持续的外部反馈，在超高维的状态空间里一步步把适应环境的信息沉淀下来。</p>
+
+          <p>自然选择并不知道该如何画出一只精妙的复眼，梯度下降也不知道该如何搭出一套严密的逻辑推演电路。可只要给它们一套可以继承的状态载体、一种持续制造变异或调整参数的机制，再加上来自外部世界的冷酷评价，复杂得令人屏息的功能就会自己长出来。在生命这边，信息写在 DNA 与基因调控网络里，种群在基因型空间中游走，由自然生态给出繁殖适合度作为评判，借突变、重组与选择完成代际遗传，最终沿着亿万年的演化路径长出器官、代谢与行为；在硅基这边，信息压在神经网络的权重与连接里，优化轨迹穿行于超高维参数空间，由数据分布与交互环境给出损失函数或奖励信号，借梯度下降与强化学习不断刷新检查点，顺着预训练与后训练的路径涌现出语言、知识与推理。</p>
+
+          <p>如果故事只讲到这里，或许还只是结构上的遥相呼应。真正让这种统一站稳脚跟的，是它在信息论与数学形式上的深层汇流。进化生物学家 Steven A. Frank 曾在一系列极具洞察力的论文中——包括 2009 年发表于 <em>Journal of Evolutionary Biology</em> 的《自然选择最大化费舍尔信息》（<em>Natural Selection Maximizes Fisher Information</em>），以及 2012 年的《自然选择（五）：如何用信息论解读演化变迁的基本方程》——系统论证过一个迷人的视角：自然选择并不只是种群数量此消彼长的生态账本，它本质上就是种群通过与环境不断交锋，把关于环境的有用信息一点点编码进基因分布的过程。</p>
+
+          <p>不妨把来自三个看似毫无瓜葛领域的基石方程并置在一起细看。在仅考虑选择的生物群体里，某种基因型 <span class="math-inline"><span class="m-var">i</span></span> 在下一代的频率 <span class="math-inline"><span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>+1)</span><span><span class="m-var">i</span></span></span></span>，由它当前的频率 <span class="math-inline"><span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>)</span><span><span class="m-var">i</span></span></span></span> 乘以相对适合度 <span class="math-inline"><span class="m-var">w</span><sub class="m-sub"><span class="m-var">i</span></sub> / <span class="m-overbar"><span class="m-var">w</span></span></span> 决定：</p>
+
+          <div class="math-display" role="math" aria-label="p_i^(t+1) = (p_i^(t) * w_i) / w_bar">
+            <span class="math-eq">
+              <span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>+1)</span><span><span class="m-var">i</span></span></span>
+              <span>=</span>
+              <span class="m-frac">
+                <span class="m-frac-num"><span class="m-var">p</span><span class="m-sub-sup"><span>(<span class="m-var">t</span>)</span><span><span class="m-var">i</span></span></span> <span class="m-var">w</span><sub class="m-sub"><span class="m-var">i</span></sub></span>
+                <span class="m-frac-den"><span class="m-overbar"><span class="m-var">w</span></span></span>
+              </span>
+            </span>
+          </div>
+
+          <p>转到统计推断的课堂上，当你观测到一条新证据 <span class="math-inline"><span class="m-var">D</span></span> 时，某个假说 <span class="math-inline"><span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub></span> 的后验概率依照贝叶斯公式更新：</p>
+
+          <div class="math-display" role="math" aria-label="P(H_i | D) = P(H_i) P(D | H_i) / P(D)">
+            <span class="math-eq">
+              <span class="m-var">P</span>(<span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub> ∣ <span class="m-var">D</span>)
+              <span>=</span>
+              <span class="m-frac">
+                <span class="m-frac-num"><span class="m-var">P</span>(<span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub>)&thinsp;<span class="m-var">P</span>(<span class="m-var">D</span> ∣ <span class="m-var">H</span><sub class="m-sub"><span class="m-var">i</span></sub>)</span>
+                <span class="m-frac-den"><span class="m-var">P</span>(<span class="m-var">D</span>)</span>
+              </span>
+            </span>
+          </div>
+
+          <p>再看今天大语言模型日夜运转的预训练目标。在真实数据分布 <span class="math-inline"><span class="m-var">p</span><sub class="m-sub"><span class="m-op">data</span></sub></span> 固定的情况下，模型参数 <span class="math-inline"><span class="m-var">θ</span></span> 不断压低交叉熵损失的过程，在数学上严格等价于把模型生成的分布 <span class="math-inline"><span class="m-var">p</span><sub class="m-sub"><span class="m-var">θ</span></sub></span> 与真实数据分布之间的 KL 散度一步步拉近：</p>
+
+          <div class="math-display" role="math" aria-label="L(theta) = -E_{x ~ p_data}[log p_theta(x)] = H(p_data) + D_KL(p_data || p_theta)">
+            <span class="math-eq">
+              <span class="m-cal">ℒ</span>(<span class="m-var">θ</span>)
+              <span>=</span>
+              <span>−<span class="m-bb">𝔼</span><sub class="m-sub"><span class="m-var">x</span> ~ <span class="m-var">p</span><sub>data</sub></sub>[<span class="m-op">log</span> <span class="m-var">p</span><sub class="m-sub"><span class="m-var">θ</span></sub>(<span class="m-var">x</span>)]</span>
+              <span>=</span>
+              <span><span class="m-var">H</span>(<span class="m-var">p</span><sub class="m-sub"><span class="m-op">data</span></sub>)</span>
+              <span>+</span>
+              <span><span class="m-var">D</span><sub class="m-sub"><span class="m-op">KL</span></sub>(<span class="m-var">p</span><sub class="m-sub"><span class="m-op">data</span></sub> ∥ <span class="m-var">p</span><sub class="m-sub"><span class="m-var">θ</span></sub>)</span>
+            </span>
+          </div>
+
+          <p>放在一起读，其中的韵律几乎令人起鸡皮疙瘩：自然选择用适合度改写基因型的分布，贝叶斯推断用观测证据改写假说的分布，大语言模型用误差梯度改写token预测的分布。严谨地说，这当然不意味着三者的动力学过程完全等同——毕竟梯度下降坐拥连续可微空间里的局部斜率指引，而自然选择还要受制于有限种群采样与随机遗传漂变——但在信息论的镜头下，它们都在执行同一个动作：借由反馈，持续缩小内部模型与外部现实之间的信息鸿沟。</p>
+
+          <p>正因如此，一个很常见的直觉误解也必须在这里被打破。许多人习惯把生物进化和大模型训练想象成某种极其浪费的“暴力全局搜索”，仿佛只要样本足够多、算力足够大，迟早能把所有可能翻个底朝天。可只要稍微算一笔组合数学的账，就会明白穷举在物理宇宙里根本无从谈起。哪怕是一个只有 10 亿参数的小型神经网络，就算每个参数吝啬到只允许取 0 或 1 两个数值，全部可能的参数组合也已经达到 <span class="math-inline">2<sup class="m-sup">10<sup>9</sup></sup> ≈ 10<sup class="m-sup">301,029,996</sup></span>；而在生物界，哪怕是一段区区 1,000 个碱基对的短 DNA 片段，其可能的序列总数就高达 <span class="math-inline">4<sup class="m-sup">1000</sup> ≈ 10<sup class="m-sup">602</sup></span>——相比之下，整个可观测宇宙里的原子总数也不过大约 <span class="math-inline">10<sup class="m-sup">80</sup></span>。无论是四十亿年的地球生命史，还是人类烧掉成千上万张显卡的大模型训练，它们实际踏足过的状态，都只是全部可能性中连尘埃都算不上的微末一隅。</p>
+
+          <p>真正反直觉的，从来不是搜索空间有多浩瀚，而是在这样一片令人绝望的浩瀚荒漠里，系统仅仅依靠眼前极其短视的局部反馈，竟然就能稳稳摸索出高度复杂、运转精密的有效解。这反过来揭示了一个关于世界结构的秘密：那些有用的功能解，并不是孤零零散落在虚空里的孤岛，它们之间存在着某种分层、连续、可供局部反馈一步步向上攀爬的隐秘地貌。</p>
+
+          <p>而生命与深度学习之间最深的共鸣，恰恰诞生在这场攀爬之中——两者不仅在适应环境，更在不知不觉间不断优化“自己被优化的能力”。在生物学中，这被称为可进化性（Evolvability）：自然界留存下来的基因与发育蓝图，不只是在当下恰好能活下来，更是那些更容易通过微小突变催生出新功能的架构。于是基因复制不断为演化腾出冗余的试错副本，基因重组把已经奏效的功能模块重新拼接，冗余基因在突变袭来时撑起缓冲垫，错综复杂的发育调控网络赋予了生物体面对扰动时的表型稳健性。令人惊叹的是，深度学习工程师在黑暗中摸索十几年总结出来的架构法宝，几乎一模一样地复刻了这套逻辑：混合专家模型（MoE）与模块扩展对应着基因复制，参数融合与模块化设计对应着重组与功能解耦，看似铺张的过参数化恰恰扮演着冗余基因的容错角色，分层表征与动态计算则遥遥呼应着发育调控网络。连残差连接、层归一化、注意力机制与精巧的参数初始化，都不是工程师往代码里硬塞进去的“智能”，它们真正干的活是打通梯度回传的血管，把网络的可训练性（Trainability）推向极致。从这个意义上讲，Transformer 的胜利，未必在于它是表达智能最优雅的终极形态，而在于它恰好是一块极度适合大规模梯度爬坡的沃土。</p>
+        </section>
+
+        <hr class="section-divider">
+
+        <section class="essay-section" id="sec-feedback">
+          <h2>逆熵而上：从反馈闭环到循环本身的演化</h2>
+
+          <p>行文至此，所有线索终于汇向标题里的那句追问：为什么一个仅仅遵循简单局部规则的系统，在持续的能量流入与反馈循环之下，竟然能够从混沌无序中自发逆熵而上，沉淀出远超初始状态的复杂智能？</p>
+
+          <p>把非平衡热力学、生命起源研究与神经科学的三块拼图嵌合在一起，底层的物理与动力学图景便完整浮现了。</p>
+
+          <p>绕不开的第一关是热力学第二定律。按照经典热力学，任何孤立系统的总熵都只会不可逆地增加，最终滑向死气沉沉的热平衡。既然如此，生机勃勃的生命体、耗费人体约两成能量的大脑，以及在液冷机房里日夜轰鸣的万卡训练集群，岂不是都在公然违抗宇宙的铁律？1977 年诺贝尔化学奖得主普里戈金（Ilya Prigogine）提出的耗散结构理论，为这道难题给出了经典而优美的解答。只要系统不是孤立封闭的，而是远离热力学平衡的开放系统，它的总熵变 <span class="math-inline"><span class="m-var">dS</span></span> 就可以拆解为内部熵产与外部熵流之和：</p>
+
+          <div class="math-display" role="math" aria-label="dS = d_e S + d_i S">
+            <span class="math-eq">
+              <span class="m-var">dS</span>
+              <span>=</span>
+              <span><span class="m-var">d</span><sub class="m-sub"><span class="m-var">e</span></sub><span class="m-var">S</span></span>
+              <span>+</span>
+              <span><span class="m-var">d</span><sub class="m-sub"><span class="m-var">i</span></sub><span class="m-var">S</span></span>
+            </span>
+          </div>
+
+          <p>其中，系统内部不可逆过程产生的熵 <span class="math-inline"><span class="m-var">d</span><sub class="m-sub"><span class="m-var">i</span></sub><span class="m-var">S</span></span> 永远大于等于零，但系统与外界交换物质和能量所带来的熵流 <span class="math-inline"><span class="m-var">d</span><sub class="m-sub"><span class="m-var">e</span></sub><span class="m-var">S</span></span> 却可以是负值。换句话说，只要系统持续吞入高品质的能量，并把大量废热源源不断地排向环境，让向外输出的熵超过内部生成的熵（即 <span class="math-inline">−<span class="m-var">d</span><sub class="m-sub"><span class="m-var">e</span></sub><span class="m-var">S</span> &gt; <span class="m-var">d</span><sub class="m-sub"><span class="m-var">i</span></sub><span class="m-var">S</span></span>），系统内部就能堂堂正正地实现局部熵减（<span class="math-inline"><span class="m-var">dS</span> &lt; 0</span>），在宇宙总熵依然增长的大前提下，在局部撑起一片低熵有序的绿洲。物理学家 Sebastian Goldt 与 Udo Seifert 在 2017 年发表于《物理评论快报》（<em>Physical Review Letters</em>）的《学习的随机热力学》（<em>Stochastic Thermodynamics of Learning</em>）一文中，甚至在特定神经网络模型里定量打通了信息与热力学的边界，证明一个学习系统能够从环境中汲取的信息量，存在着由能量耗散与熵产所限定的严格物理上限。</p>
+
+          <p>不过，在这里必须守住一道极其关键的科学边界：热力学熵减、香农信息熵与功能复杂度三者虽有牵连，却绝不能混为一谈。一块完美无瑕的石英晶体，原子排列齐整、热力学熵极低，物理秩序无可挑剔，可它死寂僵硬，毫无思考与计算的能力；反过来，一条完全随机拼接出来的 DNA 序列，香农信息熵拉到了满格，却几乎不承载任何有意义的生命功能。仅仅靠灌注能量维持物理上的整齐，还远不足以长出智能。</p>
+
+          <p>把转瞬即逝的有序涨落，点化为能够长期积累的有用信息，靠的是第二个关键角色——反馈循环。</p>
+
+          <p>试想一个开放系统里，因为热运动偶然拼出了一小片精巧的结构。如果这片结构对系统下一刻的演化毫无反作用，那么转眼之间，它就会被周围的热噪声冲刷得无影无踪。可一旦它能够反过来影响自己再次生成的条件，首尾相衔形成闭环，一切就变了。过去产生的结果折返回来塑造未来的状态，原本随生随灭的信息第一次拥有了被留存、被放大、被环境筛选并重新拼接的舞台。在生命起源研究中，复杂系统学者 Stuart Kauffman 长期探讨的“自催化网络”（Autocatalytic Networks）便勾勒了这样一幅画面：在原始地球的化学浓汤里，当分子种类跨越某个阈值，某些分子之间可能偶然咬合出一个闭合的催化环——分子 A 催生 B，B 催生 C，C 又反过来加速 A 的合成。一旦成环，这个原本脆弱的化学网络便获得了自我维系与扩张的惯性。当然，严谨地说，自催化网络究竟是不是地球生命最初启航的真实路径，学界至今尚无定论，但它一针见血地指出了“成环”在信息持久化中的决定性力量。</p>
+
+          <p>然而，能量耗散加上反馈闭环，仍然不自动保证智能诞生。现实中的循环既可能孵化秩序，也可能一头栽进僵化的死循环，或者在正反馈的失控中炸裂成剧烈的混沌。要让信息既留得住、又传得开、还能不断衍生出新组合，系统需要踩在一条极其微妙的钢丝上——复杂系统科学称它为“混沌边缘”（Edge of Chaos），而在神经科学中，它常与“临界态假说”（Criticality Hypothesis）相连。偏离这条边界向有序一侧滑落太远（亚临界态），系统虽稳固却像冻住的冰块，信号走不远，也很难碰撞出新鲜结构；向混乱一侧偏离太远（超临界态），活动翻涌剧烈，刚写下的痕迹瞬间就被噪声淹没。唯有停留在临界态附近，稳定与变化得以并存，长程通信与持久记忆才可能同时成立。2015 年，Viola Priesemann、Manuel S. Schröter 等研究者在《发育中神经网络信息处理的自组织》（<em>Self-organization of information processing in developing neuronal networks</em>）一文中，曾用多电极阵列连续四周追踪体外培养的小鼠海马与皮层神经元网络。他们借助主动信息存储与传递熵等指标发现，随着幼嫩的神经元一步步发育成熟，网络的信息存储与传递能力显著攀升，而且这种攀升与网络自发逼近临界状态的程度呈显著正相关。当然，科学界对这一假说依然保持审慎：活体大脑究竟是否普遍运行在严格临界态、临界态又是否对所有计算任务都最优，至今仍是前沿争鸣的热点。</p>
+
+          <p>一旦把“反馈循环”和“信息积累”攥在手里当作标尺，去俯瞰从无机化学到现代人工智能的壮阔图景，你会看到一条跨越尺度、层层抬升的演化阶梯。</p>
+
+          <p>在最底层的原始化学汤里，自催化反应在毫秒到小时之间维持着脆弱却自洽的分子网络；当生命跨过复制的门槛，整个生物种群便以世代乃至万年为节拍，在繁殖、变异与自然选择的漫长闭环里，把大地的严酷考题一笔笔写进基因组；把镜头拉近到单个细胞内部，基因调控与信号反馈在数秒到数小时内兜底维系着稳定的细胞分化与代谢节律；随后，多细胞动物长出了神经系统，神经回路与脉冲时序可塑性把适应的节拍一口气拉快到毫秒之间，让个体得以在有限的一生里把体验沉淀为记忆与世界模型；当大脑催生出语言、文字与科学方法，人类文明又在个体之上架起了一层新的循环，知识传播、社会实践与实验证伪以年和世纪为单位，让智慧摆脱了基因遗传的桎梏；而到了今天，硅基世界接过了这把接力棒——大语言模型在成千上万步前向传播、反向传播与梯度更新的循环里，把人类文明的统计与推理结构压缩进权重，迭代周期缩至以月计；再往上，接入工具与外部记忆的 AI 智能体，又在秒与天之间开启了“行动—环境反馈—记忆刷新”的实时闭环。</p>
+
+          <p>沿着这条阶梯一路攀登，宇宙间最令人着迷的转折终于水落石出：<strong>真正让智能不断跃迁的，不只是循环能积累信息，而是循环本身也在演化。</strong></p>
+
+          <p>第一层循环负责从环境中淘洗并积累信息；经过漫长筛选，它竟然孕育出了第二层循环——专门用来优化“如何产生信息”的更快、更灵活的适应器。生命史上最惊艳的杰作莫过于此：缓慢的基因进化闭环，不仅筛出了耐寒耐热的蛋白质，更演化出了免疫系统与大脑这两台能在个体有生之年、以秒和天为单位实时应对陌生危机的“二阶循环机器”。相似的奇迹此刻正在硅基世界重演：大语言模型原本只在做枯燥的下一token预测，可这层训练循环竟意外催生出了无需改写参数就能临场适应新任务的上下文学习与长链条推理能力。紧接着，第三层循环的大门被推开了——高阶智能开始回过头去重塑低阶循环的规则本身。人类发明了科学方法与基因编辑技术，开始反过来审视和改写孕育自己的生物规律；而前沿大模型也已经开始参与生成高质量合成数据、探索新的优化算法，甚至协助设计下一代神经网络架构。优化机制本身，正在成为下一个被优化的对象。</p>
+
+          <p>如果把全文的思考凝练成一个可供审视的理论假说——当然，我们必须清醒地承认，它眼下仍然是一个极具启发性的跨学科视角，而非已经被数学严格证毕的宇宙铁律，毕竟现实世界里的反馈循环同样常常导向震荡、停滞乃至崩溃——那么它的核心可以这样表述：</p>
+
+          <blockquote class="thesis-quote">
+            <p>当一个开放系统同时具备足够大的状态空间、持续的能量供给、非线性相互作用、信息保留机制以及选择性反馈时，它就有可能从无序状态中逆熵而上，持续积累出具有功能的复杂信息结构。</p>
+          </blockquote>
+
+          <p>站在这个高度回头再看开头的所有困惑与争吵，迷雾便散去了大半。我们不必因为人类寿命有限、知识无法遗传而自怨自艾——那本就是碳基硬件借由繁殖升级神经架构所必须支付的演化代价，与硅基模型推倒旧权重、重头预训练新架构别无二致，只是两者脚下的演化时钟相差了几个数量级。我们也不必因为大模型协助攻克了纳维–斯托克斯方程和黎曼猜想，就匆忙宣告人类已经参透了智能的终极奥秘——只要它还被困在离散符号的“时间盲区”里，还仰赖着人类手工打上的分词与位置补丁，它就依然只是人类现有理论边界下造出的“有缺陷的智能”。</p>
+
+          <p>面向更远的未来，真正值得追问的，或许不再是人类还能不能凭聪明才智再画出一个更精巧的神经网络图纸，而是另一个更深邃的问题：究竟什么样的动力学系统与物理载体——既能像生命那样扎根于连续的时空物理，又拥有开放而富有弹性的反馈闭环——能够持续高效地积累有用信息，甚至自发演化出更高级的信息积累机制？</p>
+
+          <p>也许，等到我们真正摸到这个问题的答案时，我们触碰到的才不只是“人工智能”，而是碳基生命与硅基机器共同分享的那条关于智能的底层法则。</p>
+        </section>
+      </article>
+
+      <footer class="article-footer">
+        <span>真正的智能：反馈循环下自发形成的有序结构</span>
+        <a class="back-to-top" href="#top">返回顶部</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const header = document.getElementById("siteHeader");
+      const progressBar = document.getElementById("progressBar");
+      const progressPercent = document.getElementById("progressPercent");
+      const themeRadios = document.querySelectorAll('input[name="theme"]');
+
+      // Restore saved theme preference
+      try {
+        const saved = localStorage.getItem("essay-theme");
+        if (saved === "dark" || saved === "light") {
+          root.setAttribute("data-theme", saved);
+          const activeRadio = document.getElementById("theme-" + saved);
+          if (activeRadio) activeRadio.checked = true;
+        }
+      } catch (e) {
+        // Ignore storage restrictions on local file://
+      }
+
+      themeRadios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          const next = radio.value;
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("essay-theme", next);
+          } catch (e) {
+            // Ignore storage restrictions
+          }
+        });
+      });
+
+      // Reading progress & scrolled header state
+      let ticking = false;
+      function updateScroll() {
+        const scrollTop = window.scrollY || root.scrollTop;
+        const maxScroll = root.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+
+        header.classList.toggle("is-scrolled", scrollTop > 12);
+        progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        if (progressPercent) {
+          progressPercent.textContent = Math.round(ratio * 100) + "%";
+        }
+        ticking = false;
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateScroll);
+        }
+      }, { passive: true });
+      updateScroll();
+
+      // Active section tracking across top nav and desktop reading rail
+      const sections = Array.from(document.querySelectorAll(".essay-section"));
+      const navLinks = new Map();
+      const railLinks = new Map();
+
+      document.querySelectorAll("[data-nav]").forEach(function (el) {
+        navLinks.set(el.getAttribute("data-nav"), el);
+      });
+      document.querySelectorAll("[data-rail]").forEach(function (el) {
+        railLinks.set(el.getAttribute("data-rail"), el);
+      });
+
+      function setActiveSection(id) {
+        navLinks.forEach(function (el, key) {
+          el.setAttribute("aria-current", key === id ? "true" : "false");
+        });
+        railLinks.forEach(function (el, key) {
+          el.setAttribute("aria-current", key === id ? "true" : "false");
+        });
+      }
+
+      if ("IntersectionObserver" in window && sections.length > 0) {
+        const activeObserver = new IntersectionObserver(function (entries) {
+          const visible = entries
+            .filter(function (entry) { return entry.isIntersecting; })
+            .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+          if (visible.length > 0) {
+            setActiveSection(visible[0].target.id);
+          }
+        }, {
+          rootMargin: "-18% 0px -68% 0px",
+          threshold: 0
+        });
+
+        sections.forEach(function (sec) { activeObserver.observe(sec); });
+        setActiveSection(sections[0].id);
+
+        // Subtle reveal for below-the-fold sections only
+        const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!prefersReduced) {
+          const belowFold = sections.slice(1);
+          const revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: "0px 0px -8% 0px", threshold: 0.02 });
+
+          belowFold.forEach(function (sec) {
+            if (sec.getBoundingClientRect().top < window.innerHeight * 0.96) {
+              return;
+            }
+            sec.classList.add("reveal-ready");
+            revealObserver.observe(sec);
+          });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
